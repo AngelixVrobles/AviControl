@@ -53,6 +53,15 @@ const esPesada = (v: unknown) =>
 
 const FASES_ALIMENTO_ID = ['preinicio', 'iniciador', 'crecimiento', 'engorde']
 const esFaseOpc = (v: unknown) => v == null || FASES_ALIMENTO_ID.includes(v as string)
+// De qué factura salió el gasto: textos y el total, todo opcional.
+const esFacturaOpc = (v: unknown) =>
+  v == null ||
+  (esObjeto(v) &&
+    esTextoOpc(v.id) &&
+    esTextoOpc(v.ncf) &&
+    esTextoOpc(v.rnc) &&
+    esTextoOpc(v.proveedor) &&
+    esNumOpc(v.total))
 
 const REVISAR: Record<Tabla, (f: Fila) => boolean> = {
   lotes: (l) =>
@@ -81,7 +90,8 @@ const REVISAR: Record<Tabla, (f: Fila) => boolean> = {
     esFecha(g.fecha) &&
     esNum(g.monto) &&
     esFaseOpc(g.fase) &&
-    (g.traspaso == null || (esObjeto(g.traspaso) && esId(g.traspaso.loteId) && esIdOpc(g.traspaso.gastoId))),
+    (g.traspaso == null || (esObjeto(g.traspaso) && esId(g.traspaso.loteId) && esIdOpc(g.traspaso.gastoId))) &&
+    esFacturaOpc(g.factura),
   ingresos: (i) =>
     esIdOpc(i.loteId) &&
     esFecha(i.fecha) &&

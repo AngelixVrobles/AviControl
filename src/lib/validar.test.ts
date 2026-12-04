@@ -104,3 +104,18 @@ describe('la pesada por cajas', () => {
     expect(revisarFilas('ingresos', [{ ...ingreso(), pesada: { vacias: [] } }])).toBeDefined()
   })
 })
+
+describe('la factura de donde salió un gasto', () => {
+  const factura = { id: 'f1', ncf: 'B0100004521', rnc: '101012341', proveedor: 'Agropecuaria del Cibao', total: 47031 }
+
+  it('pasa con la forma que guarda la app, entera o en parte', () => {
+    expect(revisarFilas('gastos', [gasto({ categoria: 'alimento', monto: 35100, factura })])).toBeUndefined()
+    expect(revisarFilas('gastos', [gasto({ factura: { proveedor: 'Ferretería Ochoa' } })])).toBeUndefined()
+  })
+
+  it('una factura con el total en letras o el NCF como número no pasa', () => {
+    expect(revisarFilas('gastos', [{ ...gasto(), factura: { ...factura, total: 'mucho' } }])).toBeDefined()
+    expect(revisarFilas('gastos', [{ ...gasto(), factura: { ...factura, ncf: 100004521 } }])).toBeDefined()
+    expect(revisarFilas('gastos', [{ ...gasto(), factura: 'B0100004521' }])).toBeDefined()
+  })
+})

@@ -4,9 +4,12 @@ import { BottomNav } from './BottomNav'
 import { ConfirmHost, ToastHost } from './confirm'
 import { cerrarHojaDeArriba, hayHojaAbierta, suscribirHojas } from './hojasAbiertas'
 import { ponerVersionNueva, suscribirVersionNueva, versionNueva } from '../lib/actualizacion'
+import { useLeerPendientes } from './useFacturas'
 
 export function Shell() {
   const { pathname } = useLocation()
+  // Las facturas que se tomaron sin señal se leen solas cuando vuelve.
+  useLeerPendientes()
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-paper sm:border-x sm:border-line">
       <main
