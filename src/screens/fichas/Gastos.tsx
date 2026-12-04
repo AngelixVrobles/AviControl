@@ -7,6 +7,8 @@ import { categoriaLabel } from '../../lib/labels'
 import { AnimatedNumber } from '../../components/AnimatedNumber'
 import { Banda, Button, Seccion } from '../../components/ui'
 import { GastoSheet } from '../../components/sheets'
+import { FacturaSheet } from '../../components/hojas/Factura'
+import { IconFactura } from '../../components/icons'
 import { Vacio } from './Vacio'
 
 interface Linea {
@@ -33,6 +35,7 @@ export function FichaGastos({
   const [cat, setCat] = useState<string>('todo')
   const [editar, setEditar] = useState<Gasto>()
   const [abierta, setAbierta] = useState(false)
+  const [leerFactura, setLeerFactura] = useState(false)
 
   // La compra de los pollitos vive en el lote, no en gastos: sin ella el
   // desglose no suma lo mismo que el costo total del ciclo.
@@ -60,7 +63,37 @@ export function FichaGastos({
     })),
   ].sort((a, b) => b.fecha.localeCompare(a.fecha))
 
-  if (!lineas.length) return <Vacio texto="Todavía no has anotado gastos en este ciclo." />
+  const hojas = !soloVer && (
+    <>
+      <GastoSheet lote={lote} open={abierta} onClose={() => setAbierta(false)} editar={editar} />
+      <FacturaSheet lote={lote} open={leerFactura} onClose={() => setLeerFactura(false)} />
+    </>
+  )
+
+  // Sin gastos todavía, lo primero que se anota suele ser la factura del alimento.
+  if (!lineas.length)
+    return (
+      <div className="space-y-4">
+        <Vacio texto="Todavía no has anotado gastos en este ciclo." />
+        {!soloVer && (
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="soft" onClick={() => setLeerFactura(true)}>
+              Leer una factura
+            </Button>
+            <Button
+              variant="soft"
+              onClick={() => {
+                setEditar(undefined)
+                setAbierta(true)
+              }}
+            >
+              Anotar un gasto
+            </Button>
+          </div>
+        )}
+        {hojas}
+      </div>
+    )
 
   const totales = new Map<string, number>()
   for (const l of lineas) totales.set(l.categoria, (totales.get(l.categoria) ?? 0) + l.monto)
@@ -154,7 +187,18 @@ export function FichaGastos({
               className="flex w-full items-center justify-between px-5 py-3 text-left text-sm transition active:bg-paper-sunken disabled:active:bg-transparent"
             >
               <div className="min-w-0">
-                <div className="font-medium">{l.label}</div>
+                <div className="flex items-center gap-1.5 font-medium">
+                  <span className="min-w-0 truncate">{l.label}</span>
+                  {l.gasto?.factura && (
+                    <IconFactura
+                      width={15}
+                      height={15}
+                      role="img"
+                      aria-label="De una factura leída con foto"
+                      className="shrink-0 text-ink-faint"
+                    />
+                  )}
+                </div>
                 <div className="text-xs text-ink-faint tnum">
                   {fecha(l.fecha)}
                   {cat === 'todo' ? ` · ${categoriaLabel(l.categoria)}` : ''}
@@ -168,21 +212,24 @@ export function FichaGastos({
         {/* Con el ciclo cerrado tampoco había cómo anotar el gasto que faltó:
             el pago del empleado, el camión. La cuenta del cierre se corrige sola. */}
         {!soloVer && (
-          <Button
-            variant="soft"
-            block
-            className="mt-3"
-            onClick={() => {
-              setEditar(undefined)
-              setAbierta(true)
-            }}
-          >
-            {lote.estado === 'cerrado' ? 'Anotar un gasto que faltó' : 'Anotar un gasto'}
-          </Button>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Button variant="soft" onClick={() => setLeerFactura(true)}>
+              Leer una factura
+            </Button>
+            <Button
+              variant="soft"
+              onClick={() => {
+                setEditar(undefined)
+                setAbierta(true)
+              }}
+            >
+              {lote.estado === 'cerrado' ? 'Anotar lo que faltó' : 'Anotar un gasto'}
+            </Button>
+          </div>
         )}
       </div>
 
-      {!soloVer && <GastoSheet lote={lote} open={abierta} onClose={() => setAbierta(false)} editar={editar} />}
+      {hojas}
     </div>
   )
 }

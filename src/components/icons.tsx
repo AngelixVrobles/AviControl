@@ -132,6 +132,21 @@ export const IconCheck = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 )
 
+// La factura: la hoja con el corte de abajo en dientes, como sale de la caja.
+export const IconFactura = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M5.5 3h13v18l-2.6-1.6-2.6 1.6-2.6-1.6-2.6 1.6-2.6-1.6V3Z" />
+    <path d="M9 8h6M9 11.5h6M9 15h3.5" />
+  </svg>
+)
+
+export const IconCamara = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M4 8h3l1.6-2.4a1 1 0 0 1 .8-.6h5.2a1 1 0 0 1 .8.6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+    <circle cx="12" cy="13" r="3.5" />
+  </svg>
+)
+
 // La marca: el anillo del ciclo con el pollito de un día adentro. Las formas
 // salen de lib/marca, las mismas de public/icon.svg.
 export function LogoAviControl({

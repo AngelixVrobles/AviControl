@@ -50,12 +50,18 @@ export const descargaSegura = (): boolean => !esIos() && !esTactil()
 // Elegir un archivo del teléfono. En el iPhone, un selector que no está en la
 // página puede no entregar el archivo elegido: se pone en la página, sin
 // verse, y se quita al elegir o al cancelar.
-export function elegirArchivo(accept: string, alElegir: (f: File) => void) {
+// Con `camara`, en el teléfono abre la cámara de atrás en vez de la galería.
+export function elegirArchivo(
+  accept: string,
+  alElegir: (f: File) => void,
+  { camara = false }: { camara?: boolean } = {},
+) {
   document.getElementById('elegir-archivo')?.remove()
   const input = document.createElement('input')
   input.id = 'elegir-archivo'
   input.type = 'file'
   input.accept = accept
+  if (camara) input.setAttribute('capture', 'environment')
   input.setAttribute('aria-hidden', 'true')
   input.tabIndex = -1
   Object.assign(input.style, { position: 'fixed', top: '0', left: '0', width: '1px', height: '1px', opacity: '0' })

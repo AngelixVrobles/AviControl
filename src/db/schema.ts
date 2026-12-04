@@ -1,5 +1,8 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { FaseId } from '../lib/standards'
+import type { LecturaFactura } from '../lib/factura'
+import type { QrDgii } from '../lib/rd'
+import type { CodigoError } from '../lib/claude'
 
 export type TipoLote = 'engorde'
 export type EstadoLote = 'activo' | 'cerrado'
@@ -187,6 +190,51 @@ export interface Gasto {
   // Alimento que sobró y se pasó de un ciclo a otro: el gasto va en los dos,
   // en negativo en el que lo pasó, y cada uno apunta al otro.
   traspaso?: { loteId: number; gastoId?: number }
+  // La factura de donde salió, si se leyó con una foto.
+  factura?: FacturaDeGasto
+  creado: number
+}
+
+/**
+ * De qué factura salió un gasto. Viaja en el respaldo: con el NCF, la misma
+ * factura no se anota dos veces aunque se lea en otro teléfono. La foto se
+ * queda en el teléfono donde se leyó.
+ */
+export interface FacturaDeGasto {
+  /** La foto, en la tabla `facturas` de este teléfono. */
+  id?: string
+  ncf?: string
+  rnc?: string
+  proveedor?: string
+  /** El total de la factura entera, no el de este gasto. */
+  total?: number
+}
+
+// Una factura leída con una foto. Se guarda antes de leerla: sin señal, se lee
+// cuando vuelva; leída, espera a que el productor la revise; guardada, queda la
+// foto como comprobante de sus gastos. Las fotos no van en el respaldo, que es
+// texto: pesarían más que todo lo demás junto.
+export type EstadoFactura = 'pendiente' | 'leida' | 'guardada'
+
+export interface FotoFactura {
+  datos: ArrayBuffer
+  tipo: string
+}
+
+export interface Factura {
+  /** Al azar y no un número: un respaldo de otro teléfono trae otras facturas con los mismos números. */
+  id: string
+  estado: EstadoFactura
+  fotos: FotoFactura[]
+  /** El ciclo desde el que se leyó. */
+  loteId?: number
+  lectura?: LecturaFactura
+  qr?: QrDgii
+  /** Por qué no se pudo leer la última vez. */
+  error?: CodigoError
+  /** Lo que se guardó, para decirlo. Los gastos apuntan a la factura, no al revés: un respaldo restaurado trae otros números. */
+  proveedor?: string
+  total?: number
   creado: number
 }
 
@@ -312,6 +360,7 @@ export const db = new Dexie('avicontrol') as Dexie & {
   abonos: EntityTable<Abono, 'id'>
   entregas: EntityTable<EntregaSocio, 'id'>
   copias: EntityTable<CopiaAntes, 'id'>
+  facturas: EntityTable<Factura, 'id'>
 }
 
 db.version(1).stores({
@@ -340,4 +389,8 @@ db.version(5).stores({
 
 db.version(6).stores({
   copias: '++id, creado',
+})
+
+db.version(7).stores({
+  facturas: 'id, estado, creado',
 })

@@ -246,6 +246,23 @@
   animation: crecer 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* La franja que recorre la foto mientras se lee la factura. Con el movimiento
+   reducido no se anima: a 0.01 ms, ida y vuelta, parpadearía. */
+@keyframes escanear {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(300%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-escanear {
+    animation: escanear 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  }
+}
+
 /* Lo que aparece despacio en las gráficas. Tenía el mismo nombre que el fondo
    de las hojas y lo pisaba: con «both» el fondo se quedaba oscuro al cerrar. */
 .animate-aparecer-lento {

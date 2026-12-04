@@ -7,7 +7,7 @@ import { LoteCard } from '../components/LoteCard'
 import type { LoteConMetrics } from '../lib/hooks'
 import { Button, EmptyState, Seccion } from '../components/ui'
 import { IconCheck, IconPollito, LogoAviControl } from '../components/icons'
-import { alimentoEn, desdeHace, fechaLarga, hoyISO, money, num, pct, plural, porLb } from '../lib/format'
+import { alimentoEn, desdeHace, diaLocal, fecha, fechaLarga, hoyISO, money, num, pct, plural, porLb } from '../lib/format'
 import { precioMinimoConjunto } from '../lib/precios'
 import { sinAves } from '../lib/lote'
 import { nombreGalpon } from '../lib/galpones'
@@ -18,6 +18,12 @@ import { useRespaldo } from '../components/useRespaldo'
 import { ListaNovedades } from '../components/Novedades'
 import { AvisoInstalar } from '../components/Instalar'
 import { leerNovedadesVistas, marcarNovedadesVistas, NOVEDADES, tocaNovedades } from '../lib/novedades'
+import { FacturaSheet } from '../components/hojas/Factura'
+import { useFacturasPorRevisar, useLecturaEnCurso } from '../components/useFacturas'
+import { IconFactura } from '../components/icons'
+import type { Factura } from '../db/schema'
+import { ERROR_DE_CUENTA } from '../lib/claude'
+import { seLeeSola } from '../db/factura'
 
 export function Dashboard() {
   const activos = useResumen('activo')
@@ -69,6 +75,7 @@ export function Dashboard() {
       {activos.length === 0 ? (
         <div className="mt-6">
           {novedades}
+          <FacturasEnEspera />
           <AvisoInstalar hayDatos={cerrados > 0} />
           <Compartidos lista={compartidos} />
           <EmptyState
@@ -100,6 +107,8 @@ export function Dashboard() {
           <RegistroDeHoy activos={activos} />
 
           <Alertas activos={activos} />
+
+          <FacturasEnEspera />
 
           {/* Lo nuevo va después del día: arriba, a 320 px tapaba el registro de hoy. */}
           {novedades}
@@ -149,6 +158,77 @@ function Compartidos({ lista }: { lista?: LoteConMetrics[] }) {
         ))}
       </div>
     </section>
+  )
+}
+
+// Las facturas que esperan: leídas y sin revisar, o sin leer todavía porque no
+// había señal. Se revisan aquí mismo; la hoja queda montada aunque la lista se
+// vacíe al guardar, para que se cierre con su animación.
+function FacturasEnEspera() {
+  const facturas = useFacturasPorRevisar()
+  const [abierta, setAbierta] = useState<string>()
+  return (
+    <>
+      {!!facturas?.length && (
+        <section className="mt-7">
+          <Seccion
+            className="mb-3"
+            etiqueta={facturas.length === 1 ? 'Factura por revisar' : `${facturas.length} facturas por revisar`}
+          />
+          <div className="divide-y divide-line overflow-hidden rounded-xl2 border border-line bg-paper-raised">
+            {facturas.map((f) => (
+              <FilaFactura key={f.id} factura={f} onAbrir={() => setAbierta(f.id)} />
+            ))}
+          </div>
+        </section>
+      )}
+      <FacturaSheet open={abierta != null} facturaId={abierta} onClose={() => setAbierta(undefined)} />
+    </>
+  )
+}
+
+function FilaFactura({ factura: f, onAbrir }: { factura: Factura; onAbrir: () => void }) {
+  const leyendo = useLecturaEnCurso(f.id) != null
+  const l = f.lectura
+  const total = l ? (l.totalCorregido ?? l.total) : undefined
+  const dia = diaLocal(new Date(f.creado))
+  const cuando = dia === hoyISO() ? 'Tomada hoy' : `Tomada el ${fecha(dia)}`
+  let estado: string
+  let accion: string
+  if (leyendo) {
+    estado = 'Leyendo…'
+    accion = 'Ver'
+  } else if (f.estado === 'leida' && l) {
+    const n = l.lineas.filter((x) => !x.tachada).length
+    estado = [total != null && money(total, { decimales: 2 }), n > 0 && `${n} ${plural(n, 'renglón', 'renglones')}`]
+      .filter(Boolean)
+      .join(' · ') || cuando
+    accion = 'Revisar'
+  } else if (f.error && ERROR_DE_CUENTA.has(f.error)) {
+    estado = 'No se pudo leer: revisa tu clave de la API'
+    accion = 'Ver'
+  } else if (f.error && !seLeeSola(f.error)) {
+    estado = 'No se pudo leer'
+    accion = 'Ver'
+  } else {
+    estado = f.error ? 'Sin señal: se lee cuando vuelva' : cuando
+    accion = 'Leer'
+  }
+  return (
+    <button
+      type="button"
+      onClick={onAbrir}
+      className="flex w-full items-center gap-3 px-4 py-3 text-left transition active:bg-paper-sunken"
+    >
+      <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-forest-50 text-forest-600">
+        <IconFactura width={20} height={20} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-semibold">{l?.proveedor || 'Factura sin leer'}</span>
+        <span className="block text-xs leading-snug text-ink-faint tnum">{estado}</span>
+      </span>
+      <span className="shrink-0 text-sm font-semibold text-forest-600">{accion}</span>
+    </button>
   )
 }
 

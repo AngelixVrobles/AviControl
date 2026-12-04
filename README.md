@@ -24,7 +24,7 @@ App para engordadores que llevan el control de sus camadas en papel o en la cabe
 
 Está especializada en **Cobb 500**: las curvas de peso, consumo y conversión son la tabla *as-hatched* del [Cobb500 Broiler Performance & Nutrition Supplement (2022)](https://www.cobbgenetics.com/assets/Cobb-Files/2022-Cobb500-Broiler-Performance-Nutrition-Supplement.pdf), día por día del 0 al 56.
 
-Sin cuentas, sin servidor, sin internet: los datos se guardan en el dispositivo (IndexedDB) y se respaldan en un archivo `.json` que en el teléfono sale por el menú de compartir —Archivos, WhatsApp, Drive—. Hasta las letras van dentro de la app: abre igual sin señal desde la primera vez.
+Sin cuentas, sin servidor, sin internet: los datos se guardan en el dispositivo (IndexedDB) y se respaldan en un archivo `.json` que en el teléfono sale por el menú de compartir —Archivos, WhatsApp, Drive—. Hasta las letras van dentro de la app: abre igual sin señal desde la primera vez. Lo único que usa internet, si se quiere, es leer una factura con una foto: la foto va directo del teléfono a la API de Claude, con la clave de quien usa la app.
 
 ## Lo que hace
 
@@ -33,6 +33,7 @@ Sin cuentas, sin servidor, sin internet: los datos se guardan en el dispositivo 
 - **Guía del día contra Cobb 500:** peso ideal frente al real, alimento del día y acumulado, conversión esperada, agua, temperatura y mortalidad esperada. La primera semana se juzga aparte: recibo, incubadora y peso al día 7.
 - **Pesar bien:** cuántas aves pesar para que el promedio valga para todo el galpón, con el margen de error, la uniformidad y el CV calculados en vivo mientras se pesa.
 - **Alimento:** el tipo de cada saco (pre-inicio, iniciador, crecimiento, engorde), para cuántos días alcanza, cuánto falta comprar y a qué precio. Lo que sobra al cerrar pasa al ciclo siguiente con su costo.
+- **Leer facturas con una foto:** la factura del almacén se lee con la API de Claude. Cada alimento, con su tipo y sus quintales, va al ciclo que lo está dando, y lo demás por categoría, con el ITBIS repartido. Avisa si la factura ya se anotó, si el quintal subió y si el NCF o el RNC no cuadran. Sin señal, la foto espera y se lee sola.
 - **¿A cuánto y cuándo vender?:** precio mínimo por libra para no perder, escalera de precios por margen, el día en que la ganancia deja de subir y la ganancia estimada con su rango. También dice si conviene más vender el pollo arreglado o en pie.
 - **Ventas y cobros:** ventas por cajas como en el cuaderno del pollero, aves que se cuadran solas cuando sale el último pollo, ventas a crédito y lo que debe cada comprador.
 - **Sociedad:** gastos y ganancias repartidos por porcentaje, lo que puso y cobró cada socio, quién le entrega cuánto a quién, y el ciclo enviado al socio como copia de solo lectura.
@@ -47,6 +48,7 @@ El detalle de cada función está en **[la lista completa](docs/funcionalidades.
 - **La báscula de la granja contra la del pollero:** el mismo filtro estima a la vez el peso del lote y cuánto se aparta la báscula de la granja de la del comprador, aprendido de las ventas cerradas y acercado a cero mientras hay pocos datos.
 - **Muestreo estadístico:** tamaño de muestra, intervalo de confianza del 95 % con corrección por población finita, CV y uniformidad.
 - **El mejor día de venta, al margen:** compara día por día el costo de la libra marginal con el precio de venta, porque cada día extra el pollo convierte peor.
+- **Facturas leídas con IA y revisadas con reglas:** la foto va del teléfono a la API de Claude, que devuelve JSON con un esquema fijo, y la app vuelve a revisar cada campo. Las reglas fiscales dominicanas —la forma del NCF y del e-NCF, el dígito verificador del RNC (módulo 11) y el QR de la DGII— se revisan en el teléfono; el ITBIS y el descuento se reparten al centavo para que lo anotado sume el total, y cada alimento va al ciclo según su fase y la edad del lote ese día. La foto se guarda antes de leerla, así que sin señal espera y se lee sola al volver.
 - **Local-first reactivo:** IndexedDB con Dexie y *live queries*; cada escritura vuelve a pintar solo las vistas afectadas, sin backend, y los respaldos viejos se migran solos.
 - **Archivos hechos en el teléfono:** el `.xlsx` se escribe sin librerías y el reporte se dibuja en Canvas 2D y se comparte con la Web Share API.
 - **Calidad:** pruebas con Vitest, pruebas de pantalla con Playwright en el tamaño de un iPhone y CI en cada PR.
@@ -58,13 +60,16 @@ SPA local-first sin backend. La capa de datos es reactiva: cualquier escritura e
 ```
 src/
   db/          Esquema Dexie (lotes, registros, pesajes, gastos, ingresos,
-               aplicaciones, entregas, deudas, abonos y la copia de antes de
-               restaurar), borrar un ciclo y armar el respaldo
+               aplicaciones, entregas, deudas, abonos, las facturas leídas con
+               una foto y la copia de antes de restaurar), borrar un ciclo,
+               armar el respaldo y leer y guardar una factura
   lib/         Lógica de dominio: métricas, curva Cobb 500, plan de alimento,
                muestreo estadístico, equipo y galpones, alertas, calor, retiro,
                primera semana, proyección de venta, precios y punto óptimo,
                cobros, sociedad, reporte en canvas, Excel (.xlsx propio), ciclo
-               compartido, revisión de archivos, formato es-DO
+               compartido, revisión de archivos, formato es-DO, la lectura de
+               facturas con la API de Claude y las reglas fiscales dominicanas
+               (NCF, RNC, el QR de la DGII)
   components/  UI reutilizable: las hojas para anotar (hojas/), cards,
                gráficos, comparación
   screens/     Inicio, Ciclos, Detalle con sus pestañas (ciclo/) y sus fichas,
@@ -74,7 +79,7 @@ e2e/           Pruebas de pantalla con Playwright
 
 **Flujo de datos:** `IndexedDB (Dexie)` → `useLiveQuery` → `métricas puras` → `UI (React)`.
 
-**Carga:** Inicio y Ciclos van en el paquete de entrada; las demás pantallas se bajan al abrirse y las librerías van aparte, para que una actualización de la app no las vuelva a bajar. Con la app instalada todo queda guardado en el teléfono.
+**Carga:** Inicio y Ciclos van en el paquete de entrada; las demás pantallas se bajan al abrirse y las librerías van aparte, para que una actualización de la app no las vuelva a bajar. La librería de la API de Claude y la que busca el código QR van en un paquete aparte que se carga solo al leer una factura: no pesan al abrir la app. Con la app instalada todo queda guardado en el teléfono.
 
 ## Stack tecnológico
 
@@ -84,6 +89,7 @@ e2e/           Pruebas de pantalla con Playwright
 | Datos | Dexie sobre IndexedDB, live queries reactivas |
 | Offline / PWA | vite-plugin-pwa (Workbox), letras incluidas en la app (Fontsource) |
 | Lenguaje / build | TypeScript, Vite |
+| Leer facturas | API de Claude (`@anthropic-ai/sdk`) con la respuesta en JSON con esquema, jsQR para el código QR de la DGII |
 | Reporte | Canvas 2D nativo + Web Share API, `.xlsx` propio, hoja para imprimir |
 | Calidad | Vitest, Playwright (pruebas de pantalla), oxlint, GitHub Actions en cada PR |
 | Despliegue | Vercel |
