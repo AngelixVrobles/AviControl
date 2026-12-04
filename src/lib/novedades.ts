@@ -3,12 +3,11 @@
 // forma de enterarse. En Ajustes se puede volver a ver.
 
 export const NOVEDADES = {
-  version: '1.18',
+  version: '1.19',
   cosas: [
-    'El peso al vender es el que paga el pollero: si en tus polladas cerradas pesaste en los 10 días antes de vender, la app aprende cuánto da de más tu báscula —las que se dejan agarrar, el ayuno antes de cargar— y lo descuenta. Las aves que salen del peso de una venta también cuadran mejor.',
-    'Las bajas que faltan hasta la venta van al ritmo de tu lote esta semana y de tus polladas cerradas con el pollo grande, no al 0.09 % por día de cualquier granja. En Estimado dice cuántas aves llegan a la venta.',
-    'La ganancia estimada cuenta lo que sueles vender aparte —por unidad o arreglado, a mejor precio—, como en tus polladas cerradas, y el precio mínimo del pollero baja con eso.',
-    'Los campos en que escribes, el precio elegido y la barra del pesaje se ven mejor al sol.',
+    'Las facturas se leen con una foto: al anotar un gasto, «Leer la factura con una foto». Saca el alimento con su tipo y sus quintales y lo pone en el ciclo que lo está dando —el pre-inicio en el que acaba de recibir los pollitos, el crecimiento en el que va por el día 25—; lo demás va por categoría. Lo revisas y lo cambias antes de guardar.',
+    'Al leerla avisa si esa factura ya se anotó, si el quintal subió o bajó desde la última compra y si el NCF o el RNC no cuadran. El ITBIS y el descuento se reparten y el flete va aparte, para que lo anotado sume lo que pagaste.',
+    'Sin señal, la foto espera y se lee sola cuando vuelve; si cierras la hoja, la factura te espera en Inicio. Se lee con tu clave de la API de Claude —la misma de tu app de Facturas—, que se pone en Ajustes, en «Leer facturas».',
   ],
 }
 

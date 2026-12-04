@@ -1,4 +1,5 @@
 import { borrarBorradoresDe } from '../lib/borrador'
+import { limpiarFacturasSueltas } from './factura'
 import { db, type Gasto } from './schema'
 
 // Borra el ciclo con todo lo que se anotó en él, en una sola transacción: o se
@@ -36,6 +37,8 @@ export async function borrarCiclo(loteId: number) {
     },
   )
   borrarBorradoresDe(loteId)
+  // Las fotos de las facturas de sus gastos ya no son comprobante de nada.
+  limpiarFacturasSueltas().catch(() => {})
 }
 
 // Todo lo anotado: los ciclos con lo suyo y las deudas de la granja con sus

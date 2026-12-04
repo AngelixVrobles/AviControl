@@ -26,6 +26,8 @@ import { buscarActualizacion } from '../lib/actualizacion'
 import { MedidasGalpon } from './fichas/Galpon'
 import { IconClose } from '../components/icons'
 import { confirmar, toast } from '../components/confirm'
+import { ClaveApi, ElegirModelo } from '../components/ClaveApi'
+import { useClaveApi } from '../lib/claveApi'
 
 // El respaldo y el ciclo del socio son texto: en Android salen como .txt.
 const TIPOS_RESPALDO = 'application/json,.json,text/plain,.txt'
@@ -36,6 +38,7 @@ export function Ajustes() {
   const [novedades, setNovedades] = useState(false)
   const { respaldar } = useRespaldo()
   const abrirCiclo = useAbrirCiclo()
+  const api = useClaveApi()
   // Lo que había antes de la última restauración, si se quiere volver a eso.
   const copia = useLiveQuery(() => db.copias.orderBy('creado').last(), [])
   const conteos = useLiveQuery(async () => {
@@ -278,6 +281,21 @@ export function Ajustes() {
             onBlur={(e) => saveSettings({ moneda: e.target.value.trim() || 'RD$' })}
           />
         </Field>
+      </Banda>
+
+      <Seccion
+        className="mb-3 mt-8"
+        etiqueta="Leer facturas"
+        nota="Con una foto de la factura, la app saca el alimento con su tipo y sus quintales, lo demás por categoría y a qué ciclo va cada cosa. La lee la API de Claude con tu clave."
+      />
+      <Banda className="space-y-4 px-5 py-4">
+        <ClaveApi />
+        {api.hay && (
+          <div>
+            <span className="mb-1.5 block text-sm font-medium text-ink-soft">Cómo se leen</span>
+            <ElegirModelo />
+          </div>
+        )}
       </Banda>
 
       <Seccion

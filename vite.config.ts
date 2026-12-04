@@ -5,6 +5,12 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 const version = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
 
+// Lo que lee las facturas —la librería de la API de Claude y el lector del
+// código QR— se baja la primera vez que se lee una, no al abrir la app: en el
+// paquete de las librerías se cargaría siempre.
+const DE_FACTURAS =
+  /node_modules[\\/](@anthropic-ai|jsqr|json-schema-to-ts|ts-algebra|standardwebhooks|@stablelib|fast-sha256|@opentelemetry)[\\/]/
+
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(version),
@@ -19,7 +25,17 @@ export default defineConfig({
         // entre versiones, y una actualización de la app no obliga a bajarlas
         // otra vez con la señal del campo.
         codeSplitting: {
-          groups: [{ name: 'vendor', test: /node_modules/ }],
+          // Las librerías van primero: cada paquete se lleva también lo que
+          // usan sus módulos, y el ayudante de Vite para cargar por partes, que
+          // lo usa todo, se iba al de las facturas y las bajaba al abrir.
+          groups: [
+            {
+              name: 'vendor',
+              test: (id: string) => (/node_modules/.test(id) && !DE_FACTURAS.test(id)) || /vite\/preload-helper/.test(id),
+              priority: 2,
+            },
+            { name: 'facturas', test: DE_FACTURAS, priority: 1 },
+          ],
         },
       },
     },

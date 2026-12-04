@@ -22,7 +22,7 @@ App para engordadores que llevan el control de sus camadas en papel o en la cabe
 
 Está especializada en **Cobb 500**: las curvas de peso, consumo y conversión son la tabla *as-hatched* del [Cobb500 Broiler Performance & Nutrition Supplement (2022)](https://www.cobbgenetics.com/assets/Cobb-Files/2022-Cobb500-Broiler-Performance-Nutrition-Supplement.pdf), día por día del 0 al 56.
 
-Sin cuentas, sin servidor, sin internet: los datos se guardan en el dispositivo (IndexedDB) y se respaldan en un archivo `.json` que en el teléfono sale por el menú de compartir —Archivos, WhatsApp, Drive—. Hasta las letras van dentro de la app: abre igual sin señal desde la primera vez.
+Sin cuentas, sin servidor, sin internet: los datos se guardan en el dispositivo (IndexedDB) y se respaldan en un archivo `.json` que en el teléfono sale por el menú de compartir —Archivos, WhatsApp, Drive—. Hasta las letras van dentro de la app: abre igual sin señal desde la primera vez. Lo único que usa internet, si se quiere, es leer una factura con una foto: la foto va directo del teléfono a la API de Claude, con la clave de quien usa la app.
 
 ## Funcionalidades
 
@@ -36,6 +36,7 @@ Sin cuentas, sin servidor, sin internet: los datos se guardan en el dispositivo 
 - **Muestreo de peso**: dice cuántas aves pesar para que el promedio valga para todo el galpón, y al ir pesando calcula en vivo el promedio, el **margen de error** (IC 95 % con corrección por población finita), la **uniformidad** y el **CV**, el % del estándar Cobb y las libras vivas del galpón. La casilla y el **+** se quedan fijos arriba aunque la lista crezca, cada peso se guarda en el teléfono al momento (si la hoja se cierra, al abrirla siguen ahí), se deshace el último con un toque y se marcan en rojo los pesos que parecen un error al escribir.
 - **Guía del día**: peso ideal para la edad vs. el real, alimento del día y acumulado, FCA esperado, agua, temperatura de galpón, densidad y mortalidad esperada.
 - **Alimento por tipo**: cada compra lleva el nombre del saco —«Mega Broiler Crecimiento», «19 quintales de engorde»— y la app saca de ahí si es **pre-inicio, iniciador, crecimiento o engorde**; si el nombre no lo dice, se toca cuál es. Los sacos se dan en orden —se acaba uno y sigue el próximo, sin volver atrás—, y lo que el productor elige en el registro del día manda. Con eso Hoy dice qué alimento se está dando, para cuántos días alcanza y cuál sigue; un aviso dice cuándo se acaba el de ahora y el próximo no está comprado; y la ficha de Alimento lo junta por tipo: lo comprado, lo dado, lo que queda, en qué días se dio y cuánto falta comprar de cada uno. Lo que falta se paga **al precio de su tipo** —lo último que se pagó por él en el ciclo o en la granja—, no al promedio con el pre-inicio caro.
+- **Leer la factura con una foto**: se toma la foto de la factura del almacén —o de sus páginas— y la API de Claude la lee: el proveedor, su RNC y su NCF, la fecha y cada renglón. El alimento sale con su nombre, su tipo y sus quintales —con el peso del saco si lo dice la factura o el nombre— y va **al ciclo que en esa fecha da ese tipo**: el pre-inicio al que acaba de recibir los pollitos, el crecimiento al que va por el día 25. Lo demás se junta por categoría —tres medicinas son un gasto de medicina— y va al ciclo de donde se leyó o al del alimento de la misma factura; los pollitos y la cama, al que empieza, y los pollitos de un ciclo que ya tiene su costo no se cuentan dos veces. El ITBIS se reparte en lo que lo lleva, el descuento en todo y el flete va aparte, para que lo anotado sume lo que se pagó; lo tachado no cuenta y una nota de crédito resta. Antes de guardar se revisa y se cambia lo que haga falta, y la app avisa si la factura **ya se anotó**, si el quintal subió o bajó desde la última compra, si el NCF venció o el RNC no cuadra con su dígito verificador, y si el código QR de la factura electrónica dice otro total. Sin señal la foto espera y se lee sola al volver; si se cierra la hoja, la lectura sigue y la factura espera en Inicio. La foto queda en el teléfono como comprobante y cada gasto dice de qué factura salió. En Ajustes se pone la clave —la misma de la app de Facturas— y se elige con qué modelo leer: el más preciso, el equilibrado o el más económico.
 - **Plan de alimento en cuatro fases**: sin compras anotadas, Hoy dice la fase que toca por la edad, con su proteína y presentación, y avisa el día de cambio; con compras, la ficha compara lo dado de cada tipo contra lo que come un lote Cobb esos mismos días.
 - **Existencia de alimento**: anotando los quintales de cada compra, la app lleva el saldo del galpón, calcula **hasta qué día alcanza** con el consumo real del lote, avisa cuando quedan tres días o menos, y usa el **precio real del quintal** — promedio ponderado de lo que pagaste — para costear el plan, la proyección y el precio de equilibrio. Lo que sobró al cerrar **pasa al ciclo que sigue con su costo**: el que cierra deja de cargar con sacos que no se comió y el siguiente los tiene en su almacén. No se pasa más de lo que hay, y entre ciclos con socios distintos se dice quién lo pone y quién se lo queda.
 - **Conteo de sacos**: para quien no pesa el alimento cada día. Cuentas los sacos que quedan en el almacén y la app saca lo que se dio (lo comprado menos lo que queda); lo que no se anotó día por día se reparte con la curva de consumo Cobb. Con eso salen el consumo por fase y la **conversión**, que se mide al último día con dato de alimento. Sin alimento la conversión no se inventa: la ficha dice qué falta y cómo llenarlo.
@@ -70,13 +71,16 @@ SPA local-first sin backend. La capa de datos es reactiva: cualquier escritura e
 ```
 src/
   db/          Esquema Dexie (lotes, registros, pesajes, gastos, ingresos,
-               aplicaciones, entregas, deudas, abonos y la copia de antes de
-               restaurar), borrar un ciclo y armar el respaldo
+               aplicaciones, entregas, deudas, abonos, las facturas leídas con
+               una foto y la copia de antes de restaurar), borrar un ciclo,
+               armar el respaldo y leer y guardar una factura
   lib/         Lógica de dominio: métricas, curva Cobb 500, plan de alimento,
                muestreo estadístico, equipo y galpones, alertas, calor, retiro,
                primera semana, proyección de venta, precios y punto óptimo,
                cobros, sociedad, reporte en canvas, Excel (.xlsx propio), ciclo
-               compartido, revisión de archivos, formato es-DO
+               compartido, revisión de archivos, formato es-DO, la lectura de
+               facturas con la API de Claude y las reglas fiscales dominicanas
+               (NCF, RNC, el QR de la DGII)
   components/  UI reutilizable: las hojas para anotar (hojas/), cards,
                gráficos, comparación
   screens/     Inicio, Ciclos, Detalle con sus pestañas (ciclo/) y sus fichas,
@@ -86,7 +90,7 @@ e2e/           Pruebas de pantalla con Playwright
 
 **Flujo de datos:** `IndexedDB (Dexie)` → `useLiveQuery` → `métricas puras` → `UI (React)`.
 
-**Carga:** Inicio y Ciclos van en el paquete de entrada; las demás pantallas se bajan al abrirse y las librerías van aparte, para que una actualización de la app no las vuelva a bajar. Con la app instalada todo queda guardado en el teléfono.
+**Carga:** Inicio y Ciclos van en el paquete de entrada; las demás pantallas se bajan al abrirse y las librerías van aparte, para que una actualización de la app no las vuelva a bajar. La librería de la API de Claude y la que busca el código QR van en un paquete aparte que se carga solo al leer una factura: no pesan al abrir la app. Con la app instalada todo queda guardado en el teléfono.
 
 ## Stack tecnológico
 
@@ -96,6 +100,7 @@ e2e/           Pruebas de pantalla con Playwright
 | Datos | Dexie sobre IndexedDB, live queries reactivas |
 | Offline / PWA | vite-plugin-pwa (Workbox), letras incluidas en la app (Fontsource) |
 | Lenguaje / build | TypeScript, Vite |
+| Leer facturas | API de Claude (`@anthropic-ai/sdk`) con la respuesta en JSON con esquema, jsQR para el código QR de la DGII |
 | Reporte | Canvas 2D nativo + Web Share API, `.xlsx` propio, hoja para imprimir |
 | Calidad | Vitest, Playwright (pruebas de pantalla), oxlint, GitHub Actions en cada PR |
 | Despliegue | Vercel |
