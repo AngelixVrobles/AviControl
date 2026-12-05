@@ -18,7 +18,7 @@ import { porGravedad } from "../lib/alerts";
 import { TarjetaArranque } from "../components/Arranque";
 import { useVolver } from "../components/useVolver";
 import { useAtajos } from "../components/atajos";
-import { esteAparato } from "../lib/aparato";
+import { enComputadora, esteAparato, toca } from "../lib/aparato";
 import { hojasDelCiclo } from "../lib/exportar";
 import { crearXlsx, TIPO_XLSX } from "../lib/xlsx";
 import { entregarArchivo, nombreArchivo } from "../lib/archivo";
@@ -459,13 +459,15 @@ export function LoteDetail() {
           <Seccion className="mb-3 mt-8" etiqueta="Historial" />
           {historial.length === 0 ? (
             <p className="rounded-xl2 border border-dashed border-line bg-paper-raised/60 px-6 py-12 text-center text-sm text-ink-faint">
-              Sin registros aún. Toca “Registrar día” para empezar.
+              Sin registros aún.
+              {lote.estado === "activo" && !vacio && !soloVer &&
+                ` Anota el primero con «Día», arriba${enComputadora() ? ", o con la tecla R" : ""}.`}
             </p>
           ) : (
             <>
               {!soloVer && (
                 <p className="mb-3 text-xs text-ink-faint">
-                  Toca un día o una venta para corregirlo.
+                  {toca()} un día o una venta para corregirlo.
                 </p>
               )}
               <Banda className="divide-y divide-line">
@@ -753,7 +755,7 @@ export function LoteDetail() {
               <VentasPorPrecio ingresos={ingresos} />
               {!soloVer && (
                 <p className="mb-3 text-xs text-ink-faint">
-                  Toca una para corregirla.
+                  {toca()} una para corregirla.
                 </p>
               )}
               <Banda className="divide-y divide-line">

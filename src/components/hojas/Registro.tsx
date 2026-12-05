@@ -14,6 +14,7 @@ import { errorFechaDelCiclo, topeDelCiclo } from '../../lib/lote'
 import { FASES, nombreFase, type AlimentoPorTipo } from '../../lib/alimentos'
 import type { FaseId } from '../../lib/standards'
 import { useEnvio } from '../useEnvio'
+import { enComputadora } from '../../lib/aparato'
 
 export function RegistroSheet({
   lote,
@@ -151,7 +152,7 @@ export function RegistroSheet({
   const errorFecha =
     errorFechaDelCiclo(fecha, lote) ??
     (editar && registros.some((r) => r.fecha === fecha && r.id !== editar.id)
-      ? 'Ese día ya tiene su registro: tócalo en el historial para corregirlo.'
+      ? 'Ese día ya tiene su registro: ábrelo en el historial para corregirlo.'
       : undefined)
   const alimentoLb = aLibras(alimento, unidad)
   const esperadaL = aguaEsperadaL(alimentoLb)
@@ -484,7 +485,7 @@ export function RegistroSheet({
               onClick={() => setSinPesar(false)}
               className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border border-line bg-paper-sunken text-sm font-semibold text-ink-soft"
             >
-              Sin pesar hoy · tocar para anotar
+              Sin pesar hoy · {enComputadora() ? 'clic' : 'tocar'} para anotar
             </button>
           ) : (
             <div className="flex gap-2">

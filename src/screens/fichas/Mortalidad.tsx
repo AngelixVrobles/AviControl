@@ -10,6 +10,7 @@ import { AnimatedNumber } from '../../components/AnimatedNumber'
 import { Banda, Seccion } from '../../components/ui'
 import { GraficaBarras } from '../../components/chart'
 import { Vacio } from './Vacio'
+import { toca } from '../../lib/aparato'
 
 export function FichaMortalidad({
   lote,
@@ -100,8 +101,8 @@ export function FichaMortalidad({
             {enfocada
               ? `Semana ${enfocada.semana} · ${num(enfocada.muertes)} ${plural(enfocada.muertes, 'ave', 'aves')} · ${pct(enfocada.pctDelLote, 2)} del lote · esperado ${pct(enfocada.esperadoPct, 2)}`
               : r.peorDia
-                ? `El peor día fue el ${r.peorDia.dia} (${fecha(r.peorDia.fecha)}). Toca cualquier semana para ver sus números.`
-                : 'Toca cualquier semana para ver sus números.'}
+                ? `El peor día fue el ${r.peorDia.dia} (${fecha(r.peorDia.fecha)}). ${toca()} cualquier semana para ver sus números.`
+                : `${toca()} cualquier semana para ver sus números.`}
           </p>
         </Banda>
       </div>

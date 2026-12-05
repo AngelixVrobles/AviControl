@@ -111,7 +111,7 @@ export function SeccionGranja() {
               Crear el código de la granja
             </Button>
             <p className="text-xs leading-relaxed text-ink-faint">
-              Créalo en el teléfono donde están tus datos. En la computadora, toca «Tengo un código».
+              Créalo en el teléfono donde están tus datos. En la computadora, haz clic en «Tengo un código».
             </p>
             <Button variant="soft" block onClick={() => setConectar(true)}>
               Tengo un código
@@ -174,7 +174,7 @@ export function HojaCodigo({ open, onClose }: { open: boolean; onClose: () => vo
   return (
     <Sheet open={open} onClose={onClose} title="El código de la granja">
       <p className="text-sm leading-relaxed text-ink-soft">
-        En la computadora, abre la app, ve a Ajustes y toca «Tengo un código». Escanea este QR con su cámara,
+        En la computadora, abre la app, ve a Ajustes y haz clic en «Tengo un código». Escanea este QR con su cámara,
         escribe las letras o abre el enlace.
       </p>
       <div className="mx-auto mt-4 w-full max-w-[16rem] overflow-hidden rounded-xl border border-line">

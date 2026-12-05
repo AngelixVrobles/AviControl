@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { clsx } from 'clsx'
-import { esteAparato } from '../../lib/aparato'
+import { esteAparato, toca } from '../../lib/aparato'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type CategoriaGasto, type Factura, type FotoFactura, type Gasto, type Lote } from '../../db/schema'
 import {
@@ -727,7 +727,7 @@ function Revisar({
       <div>
         <div className="mb-2 flex items-baseline justify-between gap-3">
           <span className="text-xs font-semibold uppercase tracking-widest text-ink-faint">Lo que se anota</span>
-          <span className="text-xs text-ink-faint">Toca «Cambiar» para corregir</span>
+          <span className="text-xs text-ink-faint">{toca()} «Cambiar» para corregir</span>
         </div>
         <div className="space-y-2.5">
           {propuestas.map((p) => (

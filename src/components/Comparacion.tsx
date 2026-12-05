@@ -5,6 +5,7 @@ import type { LoteMetrics } from '../lib/metrics'
 import { fecha, money, num, pct, porLb } from '../lib/format'
 import { Banda, Seccion } from './ui'
 import { IconTrofeo } from './icons'
+import { toca } from '../lib/aparato'
 
 interface Metrica {
   label: string
@@ -115,7 +116,7 @@ export function ComparacionLotes({ resumen }: { resumen: LoteConMetrics[] }) {
         </table>
       </Banda>
       <p className="mt-2 text-sm text-ink-soft">
-        En verde, el mejor valor de cada indicador. «hoy» marca lo que aún no es final. Toca un ciclo para abrirlo.
+        En verde, el mejor valor de cada indicador. «hoy» marca lo que aún no es final. {toca()} un ciclo para abrirlo.
       </p>
     </>
   )

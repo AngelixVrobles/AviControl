@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from './confirm'
+import { toca } from '../lib/aparato'
 
 // Un toque, un guardado. El botón queda bloqueado desde el primer toque hasta
 // que la hoja se vuelve a abrir: mientras se cierra sigue en pantalla un
@@ -33,7 +34,7 @@ export function useEnvio(abierta = true) {
       } catch (e) {
         liberar()
         console.error(e)
-        toast('No se guardó. Toca Guardar otra vez.')
+        toast(`No se guardó. ${toca()} Guardar otra vez.`)
       }
     },
     [],
