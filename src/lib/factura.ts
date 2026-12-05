@@ -156,7 +156,7 @@ export function instruccionesFactura({ paginas, alimentos }: { paginas: number; 
     '- rnc_proveedor: RNC (9 dígitos) o cédula (11 dígitos) del proveedor, solo números.',
     '- ncf: el NCF (B y 10 dígitos, ej. B0100004521) o e-NCF (E y 12 dígitos, ej. E310000000123), sin espacios ni guiones. Si está impreso con ceros delante (ej. 00000000B0100003467), devuelve solo B0100003467.',
     '- ncf_vence: la fecha de vencimiento del NCF ("Válida hasta" o "Vencimiento"), en AAAA-MM-DD.',
-    '- fecha: la fecha de la factura en AAAA-MM-DD (en la factura suele estar como DD/MM/AAAA).',
+    '- fecha: la fecha de la factura en AAAA-MM-DD (en la factura suele estar como DD/MM/AAAA, o con el mes en letras, como 30-Nov-2026). Es la de la factura, no la de la firma digital ni la de vencimiento.',
     '- numero: el número de la factura del proveedor (no el NCF), si tiene.',
     '- condicion_pago: "contado" si dice contado o efectivo; "credito" si dice crédito o a tantos días; "" si no lo dice.',
     '- moneda: "DOP" si está en pesos (RD$), "USD" si está en dólares (US$).',
@@ -234,9 +234,9 @@ function cifra(v: unknown, max = 1e10): number | undefined {
 }
 
 function dia(v: unknown): string | undefined {
-  const t = texto(v, 10)
-  if (esFechaIso(t)) return t
-  const iso = dmyAIso(t)
+  const t = texto(v, 40)
+  // «2026-11-30», aunque traiga la hora pegada; si no, «30/11/2026» o «30-Nov-2026».
+  const iso = /^\d{4}-\d{2}-\d{2}(?!\d)/.exec(t)?.[0] ?? dmyAIso(t)
   return esFechaIso(iso) ? iso : undefined
 }
 

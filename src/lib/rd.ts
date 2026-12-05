@@ -101,10 +101,47 @@ export function fmtRnc(s?: string): string {
   return d
 }
 
-/** De DD/MM/AAAA, como viene en la factura, a AAAA-MM-DD. */
+// El mes en letras, en español o en inglés: hay sistemas de facturación que
+// imprimen «30-Nov-2026» o «05-Dec-2026».
+const MESES: Record<string, number> = {
+  ene: 1,
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  abr: 4,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  ago: 8,
+  aug: 8,
+  sep: 9,
+  set: 9,
+  oct: 10,
+  nov: 11,
+  dic: 12,
+  dec: 12,
+}
+
+/**
+ * De DD/MM/AAAA, como viene en la factura, a AAAA-MM-DD. También con el mes en
+ * letras: «30-Nov-2026», «30 nov. 2026» o «30 de noviembre de 2026».
+ */
 export function dmyAIso(s?: string): string {
-  const m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/.exec(String(s ?? '').trim())
-  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''
+  const t = String(s ?? '').trim()
+  const m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/.exec(t)
+  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`
+  const l = /^(\d{1,2})(?:\s+de)?[\s/.-]+([a-záéíóú]+)\.?(?:\s+de)?[\s,/.-]+(\d{4})/i.exec(t)
+  const mes = l
+    ? MESES[
+        l[2]
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .slice(0, 3)
+      ]
+    : undefined
+  return l && mes ? `${l[3]}-${String(mes).padStart(2, '0')}-${l[1].padStart(2, '0')}` : ''
 }
 
 /** Una fecha AAAA-MM-DD que existe en el calendario. */

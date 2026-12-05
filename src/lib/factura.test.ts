@@ -753,3 +753,150 @@ describe('los avisos', () => {
     ])
   })
 })
+
+describe('una factura de verdad: la de un agroveterinario', () => {
+  // Una factura de consumo electrónica a contado, impresa en matricial, con la
+  // fecha como «30-Nov-2026». El pre-inicio por unidad, sin decir lo que pesa
+  // el saco, y las medicinas de una pollada que empieza.
+  const leida = limpiarLectura({
+    es_factura: true,
+    documento: 'factura',
+    proveedor: 'AGROVETERINARIA LA FE SRL',
+    rnc_proveedor: '131234569',
+    ncf: 'E320000015238',
+    ncf_vence: '',
+    fecha: '30-Nov-2026',
+    numero: '176020',
+    condicion_pago: 'contado',
+    moneda: 'DOP',
+    subtotal: '9,332.00',
+    descuento: '',
+    itbis: '0.00',
+    otros_cargos: '0.00',
+    total: '9,332.00',
+    total_corregido: '',
+    lineas: [
+      lineaApi({
+        cantidad: '3.00',
+        unidad: 'Und',
+        descripcion: 'ALIMENTO PREINICIO POLLO',
+        precio: '2,015.00',
+        importe: '6,045.00',
+        categoria: 'alimento',
+        tipo_alimento: 'preinicio',
+      }),
+      lineaApi({
+        cantidad: '4.00',
+        unidad: 'UNI',
+        descripcion: 'NEOTETRAFUR PLUS',
+        precio: '166.00',
+        importe: '664.00',
+        categoria: 'medicina',
+      }),
+      lineaApi({
+        cantidad: '4.00',
+        unidad: 'Und',
+        descripcion: 'NEOCIN SOBRES',
+        precio: '186.00',
+        importe: '744.00',
+        categoria: 'medicina',
+      }),
+      lineaApi({
+        cantidad: '2.00',
+        unidad: 'SOB',
+        descripcion: 'AMINOVITAL PLUS (500GR)',
+        precio: '635.00',
+        importe: '1,270.00',
+        categoria: 'vitamina',
+      }),
+      lineaApi({
+        cantidad: '1.00',
+        unidad: 'SOB',
+        descripcion: 'SANUVIT PLUS 227 GRAMOS',
+        precio: '112.00',
+        importe: '112.00',
+        categoria: 'vitamina',
+      }),
+      lineaApi({
+        cantidad: '1.00',
+        unidad: 'Und',
+        descripcion: 'RAN ELECTROLITE 1  LITRO',
+        precio: '497.00',
+        importe: '497.00',
+        categoria: 'vitamina',
+      }),
+    ],
+    dudas: '',
+  })
+  // El 30 de noviembre una pollada va por el día 33 y la otra recibió los pollitos el 28.
+  const lotes: LoteParaFactura[] = [
+    { id: 1, nombre: 'Pollada de octubre', fechaInicio: '2026-10-28', estado: 'activo', costoInicial: 38000 },
+    { id: 2, nombre: 'Pollada de noviembre', fechaInicio: '2026-11-28', estado: 'activo', costoInicial: 41000 },
+  ]
+  const r = revisarFactura(leida, { lotes, hoy: '2026-12-05' })
+
+  it('se lee entera: la fecha con el mes en letras y los montos con coma', () => {
+    expect(leida).toMatchObject({
+      proveedor: 'AGROVETERINARIA LA FE SRL',
+      rnc: '131234569',
+      ncf: 'E320000015238',
+      fecha: '2026-11-30',
+      numero: '176020',
+      condicion: 'contado',
+      moneda: 'DOP',
+      subtotal: 9332,
+      itbis: 0,
+      otrosCargos: 0,
+      total: 9332,
+    })
+    expect(leida.ncfVence).toBeUndefined()
+    expect(leida.lineas).toHaveLength(6)
+    expect(leida.lineas[0]).toMatchObject({ cantidad: 3, unidad: 'Und', precio: 2015, importe: 6045, fase: 'preinicio' })
+    expect(leida.lineas[5].descripcion).toBe('RAN ELECTROLITE 1 LITRO')
+  })
+
+  it('el pre-inicio a la pollada que empieza y las medicinas juntas, con él', () => {
+    expect(r).toMatchObject({ fecha: '2026-11-30', fechaSupuesta: false, total: 9332, sumaLineas: 9332, sinExplicar: 0 })
+    expect(r.propuestas).toHaveLength(2)
+    expect(r.propuestas[0]).toMatchObject({
+      categoria: 'alimento',
+      monto: 6045,
+      // Tres sacos sin peso: se suponen de 100 lb, a RD$2,015 el quintal.
+      cantidadQq: 3,
+      qqSupuesto: true,
+      fase: 'preinicio',
+      loteId: 2,
+      motivoLote: 'Es pre-inicio: Pollada de noviembre va por el día 2',
+      lineas: [0],
+    })
+    expect(detalleAlimento(r.propuestas[0])).toBe(`3 qq · ${money(2015)} el quintal`)
+    expect(r.propuestas[1]).toMatchObject({
+      categoria: 'medicina',
+      monto: 3287,
+      descripcion: 'NEOTETRAFUR PLUS, NEOCIN SOBRES, AMINOVITAL PLUS (500GR), SANUVIT PLUS 227 GRAMOS, RAN ELECTROLITE 1 LITRO',
+      loteId: 2,
+      motivoLote: 'Va con el alimento de esta factura',
+      lineas: [1, 2, 3, 4, 5],
+    })
+    expect(r.propuestas.every((p) => p.incluir && !p.loteDudoso)).toBe(true)
+  })
+
+  it('solo dice que es de consumo', () => {
+    expect(avisosLectura(leida, r)).toEqual([])
+    expect(avisosFiscales({ ...leida, fecha: r.fecha })).toEqual([
+      { clave: 'ncf', nivel: 'info', texto: 'Es una factura de consumo: no sirve para el crédito fiscal.' },
+    ])
+    // Su QR, si se deja leer, cuadra con lo leído.
+    const qr: QrDgii = {
+      url: 'https://fc.dgii.gov.do/eCF/ConsultaTimbreFC',
+      rncEmisor: '131234569',
+      rncComprador: '',
+      encf: 'E320000015238',
+      fecha: '',
+      monto: 9332,
+    }
+    expect(avisosQr(qr, { ncf: leida.ncf, total: r.total, rnc: leida.rnc })).toEqual([
+      expect.objectContaining({ clave: 'qr', nivel: 'bien' }),
+    ])
+  })
+})
