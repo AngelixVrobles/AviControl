@@ -17,6 +17,7 @@ import { limpiarFacturasSueltas } from '../../db/factura'
 import { fmtRnc } from '../../lib/rd'
 import { FacturaSheet, FotosDeFactura } from './Factura'
 import { IconCamara, IconFactura } from '../icons'
+import { porFechaDesc } from '../../lib/orden'
 
 export function GastoSheet({
   lote,
@@ -49,7 +50,7 @@ export function GastoSheet({
   )
   // Los nombres que ya se usaron, para no escribirlos otra vez.
   const nombres = useLiveQuery(async () => {
-    const compras = await db.gastos.where('categoria').equals('alimento').reverse().sortBy('fecha')
+    const compras = (await db.gastos.where('categoria').equals('alimento').toArray()).sort(porFechaDesc)
     const vistos = new Map<string, string>()
     for (const g of compras) {
       const n = g.descripcion?.trim()

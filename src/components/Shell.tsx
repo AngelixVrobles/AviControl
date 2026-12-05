@@ -5,6 +5,7 @@ import { ConfirmHost, ToastHost } from './confirm'
 import { cerrarHojaDeArriba, hayHojaAbierta, suscribirHojas } from './hojasAbiertas'
 import { ponerVersionNueva, suscribirVersionNueva, versionNueva } from '../lib/actualizacion'
 import { useLeerPendientes } from './useFacturas'
+import { EnlaceDeGranja } from './Granja'
 
 export function Shell() {
   const { pathname } = useLocation()
@@ -23,6 +24,7 @@ export function Shell() {
       <ToastHost />
       <AtrasCierraLaHoja />
       <AvisoVersionNueva />
+      <EnlaceDeGranja />
     </div>
   )
 }

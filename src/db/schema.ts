@@ -3,6 +3,7 @@ import type { FaseId } from '../lib/standards'
 import type { LecturaFactura } from '../lib/factura'
 import type { QrDgii } from '../lib/rd'
 import type { CodigoError } from '../lib/claude'
+import { registroDeCambios, type Cambio } from './cambios'
 
 export type TipoLote = 'engorde'
 export type EstadoLote = 'activo' | 'cerrado'
@@ -361,6 +362,7 @@ export const db = new Dexie('avicontrol') as Dexie & {
   entregas: EntityTable<EntregaSocio, 'id'>
   copias: EntityTable<CopiaAntes, 'id'>
   facturas: EntityTable<Factura, 'id'>
+  cambios: EntityTable<Cambio, 'k'>
 }
 
 db.version(1).stores({
@@ -394,3 +396,10 @@ db.version(6).stores({
 db.version(7).stores({
   facturas: 'id, estado, creado',
 })
+
+// Lo que falta por mandar a la otra computadora de la granja: ver cambios.ts.
+db.version(8).stores({
+  cambios: 'k',
+})
+
+db.use(registroDeCambios)

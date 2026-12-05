@@ -72,6 +72,16 @@ export const haceCuanto = (dias: number) =>
 // «desde hoy», «desde ayer», «desde hace 12 días».
 export const desdeHace = (dias: number) => `desde ${haceCuanto(dias)}`
 
+// Cuándo pasó algo de hoy: «hace un momento», «hace 5 min», «hace 3 h». De
+// días atrás, como haceCuanto.
+export function haceRato(ms: number, ahora = Date.now()): string {
+  const min = Math.floor((ahora - ms) / 60_000)
+  if (min < 1) return 'hace un momento'
+  if (min < 60) return `hace ${num(min)} min`
+  if (min < 24 * 60) return `hace ${num(Math.floor(min / 60))} h`
+  return haceCuanto(Math.floor(min / (24 * 60)))
+}
+
 // «3 ciclos, 12 gastos y 2 ventas»: lo que hay, sin lo que está en cero.
 export function enumerar(partes: readonly (readonly [number, string, string])[]): string {
   const lista = partes

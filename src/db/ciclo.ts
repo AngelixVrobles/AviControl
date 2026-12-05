@@ -1,6 +1,7 @@
 import { borrarBorradoresDe } from '../lib/borrador'
 import { limpiarFacturasSueltas } from './factura'
 import { db, type Gasto } from './schema'
+import { conectada } from '../lib/conexion'
 
 // Borra el ciclo con todo lo que se anotó en él, en una sola transacción: o se
 // va todo o no se va nada. Las deudas y sus abonos se quedan, que son de la
@@ -44,9 +45,13 @@ export async function borrarCiclo(loteId: number) {
 // Todo lo anotado: los ciclos con lo suyo y las deudas de la granja con sus
 // abonos. Los Ajustes se quedan, que son la granja y no sus datos. Antes se
 // quedaban también las vacunas, las deudas y los abonos, y reaparecían sueltos.
+//
+// Con la granja conectada, lo que falta por mandar se queda: borrar también se
+// manda, y en la otra computadora se borra igual.
 export async function borrarTodo() {
+  const seguirMandando = conectada()
   await db.transaction('rw', db.tables, async () => {
-    await Promise.all(db.tables.map((t) => t.clear()))
+    await Promise.all(db.tables.filter((t) => !(seguirMandando && t === db.cambios)).map((t) => t.clear()))
   })
   borrarBorradoresDe()
 }

@@ -24,12 +24,15 @@ import { IconFactura } from '../components/icons'
 import type { Factura } from '../db/schema'
 import { ERROR_DE_CUENTA } from '../lib/claude'
 import { seLeeSola } from '../db/factura'
+import { ConectarEstaComputadora } from '../components/Granja'
+import { useConexion } from '../components/useSincronia'
 
 export function Dashboard() {
   const activos = useResumen('activo')
   const cerrados = useCuentaCerrados()
   const compartidos = useResumen('activo', { compartidos: 'solo' })
   const settings = useSettings()
+  const conexion = useConexion()
   const [novedadesVistas, setNovedadesVistas] = useState(leerNovedadesVistas)
   const sinDatos = activos != null && cerrados === 0 && activos.length === 0
 
@@ -60,7 +63,10 @@ export function Dashboard() {
     </section>
   )
 
-  const recordar = tocaRecordarRespaldo(settings.ultimoRespaldo, activos.length + cerrados > 0)
+  // Con la granja sincronizada esta semana, el servidor ya tiene una copia.
+  const recordar =
+    tocaRecordarRespaldo(settings.ultimoRespaldo, activos.length + cerrados > 0) &&
+    !(conexion?.ultima && Date.now() - conexion.ultima < 7 * 86_400_000)
 
   return (
     <div className="animate-rise">
@@ -99,6 +105,7 @@ export function Dashboard() {
               </div>
             }
           />
+          {sinDatos && <ConectarEstaComputadora />}
           <TeDeben />
           {recordar && <RecordarRespaldo ultimo={settings.ultimoRespaldo} />}
         </div>

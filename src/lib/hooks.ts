@@ -16,6 +16,7 @@ import { modoVenta, preciosDeVenta, type ModoVenta } from './venta'
 import { galponInicial } from './galpones'
 import { avesPorGalpon } from './reparto'
 import { cicloAprendido, perfilDeGranja, type CicloAprendido, type PerfilGranja } from './estimador'
+import { porFecha } from './orden'
 
 // Lo que la granja logra al vender, de sus polladas cerradas: el estimado del
 // peso de la que sigue se acerca a eso. Y sus pesajes de poco antes de vender
@@ -144,10 +145,7 @@ export function useLoteData(id: number | undefined) {
       db.aplicaciones.where('loteId').equals(id).toArray(),
       db.entregas.where('loteId').equals(id).toArray(),
     ])
-    registros.sort((a, b) => a.fecha.localeCompare(b.fecha))
-    pesajes.sort((a, b) => a.fecha.localeCompare(b.fecha))
-    aplicaciones.sort((a, b) => a.fecha.localeCompare(b.fecha))
-    entregas.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.creado - b.creado)
+    for (const filas of [registros, gastos, ingresos, pesajes, aplicaciones, entregas]) filas.sort(porFecha)
     const perfil = lote.compartido ? undefined : await leerPerfilGranja()
     const metrics = computeMetrics(lote, registros, gastos, ingresos, { pesajes, perfil })
     return {
@@ -193,8 +191,7 @@ export function useResumen(
         db.aplicaciones.where('loteId').equals(lote.id).toArray(),
         db.pesajes.where('loteId').equals(lote.id).toArray(),
       ])
-      registros.sort((a, b) => a.fecha.localeCompare(b.fecha))
-      aplicaciones.sort((a, b) => a.fecha.localeCompare(b.fecha))
+      for (const filas of [registros, gastos, ingresos, aplicaciones, pesajes]) filas.sort(porFecha)
       const metrics = computeMetrics(lote, registros, gastos, ingresos, {
         pesajes,
         perfil: lote.compartido ? undefined : perfil,

@@ -129,6 +129,9 @@ const dañado = (n: number, tabla: Tabla) => {
     : `vienen ${f ? 'incompletas o dañadas' : 'incompletos o dañados'}`
 }
 
+/** Una fila que llegó de la otra computadora de la granja, antes de guardarla. */
+export const filaValida = (tabla: Tabla, f: unknown) => esObjeto(f) && esId(f.id) && REVISAR[tabla](f)
+
 /**
  * Revisa una lista del archivo. Devuelve qué está mal, en palabras del
  * productor, o nada si se puede guardar. Con `conId`, cada fila trae su número

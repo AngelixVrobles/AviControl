@@ -15,6 +15,7 @@ import { alimentoPorTipo, faseDeCompra, nombreFase } from './alimentos'
 import type { FaseId } from './standards'
 import type { Celda, Hoja } from './xlsx'
 import { resumenPesada } from './pesada'
+import { porFecha as enOrden } from './orden'
 
 export interface DatosDelCiclo {
   lote: Lote
@@ -47,7 +48,7 @@ export function hojasDelCiclo(d: DatosDelCiclo, granja: string, galpones: Galpon
   const enVarios = repartido(lote) && !lote.compartido
   const granjaGalpones = { galpones }
   const galpon = (id?: string) => (id ? nombreDeGalpon(id, granjaGalpones) : 'De todos')
-  const porFecha = <T extends { fecha: string }>(xs: T[]) => [...xs].sort((a, b) => a.fecha.localeCompare(b.fecha))
+  const porFecha = <T extends { fecha: string; creado?: number }>(xs: T[]) => [...xs].sort(enOrden)
   const quien = (i: number | undefined) =>
     i != null && lote.socios?.[i] ? nombreSocio(lote.socios[i], i) : lote.socios?.length ? 'Común' : undefined
 
