@@ -11,6 +11,9 @@ export function enComputadora(): boolean {
   }
 }
 
+/** «Toca» en el teléfono, «Haz clic en» con el ratón: «Toca un día…», «Haz clic en un día…». */
+export const toca = () => (enComputadora() ? 'Haz clic en' : 'Toca')
+
 /** «este teléfono» o «esta computadora». */
 export const esteAparato = () => (enComputadora() ? 'esta computadora' : 'este teléfono')
 

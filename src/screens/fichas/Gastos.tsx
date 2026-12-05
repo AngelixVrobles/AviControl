@@ -10,6 +10,7 @@ import { GastoSheet } from '../../components/sheets'
 import { FacturaSheet } from '../../components/hojas/Factura'
 import { IconFactura } from '../../components/icons'
 import { Vacio } from './Vacio'
+import { enComputadora, toca } from '../../lib/aparato'
 
 interface Linea {
   id: string
@@ -164,8 +165,8 @@ export function FichaGastos({
         </Banda>
         <p className="mt-2 text-xs text-ink-faint">
           {cat === 'todo'
-            ? 'Toca una categoría para ver solo sus movimientos.'
-            : `Viendo ${categoriaLabel(cat).toLowerCase()}. Toca otra vez para ver todo.`}
+            ? `${toca()} una categoría para ver solo sus movimientos.`
+            : `Viendo ${categoriaLabel(cat).toLowerCase()}. ${enComputadora() ? 'Haz clic' : 'Toca'} otra vez para ver todo.`}
         </p>
       </div>
 

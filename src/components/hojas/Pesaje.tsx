@@ -10,6 +10,7 @@ import { pesoEstandarLb } from '../../lib/standards'
 import { errorFechaDelCiclo, topeDelCiclo } from '../../lib/lote'
 import { IconClose } from '../icons'
 import { useEnvio } from '../useEnvio'
+import { enComputadora, toca } from '../../lib/aparato'
 
 export function PesajeSheet({
   lote,
@@ -213,7 +214,7 @@ export function PesajeSheet({
                   {faltan === 0 ? ' · ✓ basta' : ` · faltan ${num(faltan)}`}
                 </>
               ) : (
-                'Escribe el peso y toca +'
+                enComputadora() ? 'Escribe el peso y pulsa Enter' : 'Escribe el peso y toca +'
               )}
             </span>
             {ultimo != null && (
@@ -258,7 +259,7 @@ export function PesajeSheet({
                 })}
             </div>
             <p className="mt-2 text-xs text-ink-faint">
-              El último va primero. Toca uno para quitarlo
+              El último va primero. {toca()} uno para quitarlo
               {pesos.some((p) => pesoSospechoso(p, pesos))
                 ? '; los marcados en rojo se salen mucho del resto, revisa si fue un error al escribir.'
                 : '.'}

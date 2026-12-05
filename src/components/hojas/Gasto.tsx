@@ -231,8 +231,8 @@ export function GastoSheet({
                   {faseElegida
                     ? faseTocada
                       ? 'Los sacos se dan en este orden: se acaba uno y sigue el próximo.'
-                      : 'Lo saqué del nombre. Si no es, toca el que es.'
-                    : 'Toca cuál es: con eso las cuentas usan el precio de este alimento.'}
+                      : 'Lo saqué del nombre. Si no es, elige el que es.'
+                    : 'Elige cuál es: con eso las cuentas usan el precio de este alimento.'}
                 </span>
               </div>
             </>

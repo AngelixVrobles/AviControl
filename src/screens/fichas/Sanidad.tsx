@@ -9,6 +9,7 @@ import { AnimatedNumber } from '../../components/AnimatedNumber'
 import { Button, Banda, Pill, Seccion } from '../../components/ui'
 import { AplicacionSheet } from '../../components/sheets'
 import { sumarDias } from '../../lib/format'
+import { toca } from '../../lib/aparato'
 
 export function FichaSanidad({
   lote,
@@ -142,7 +143,7 @@ export function FichaSanidad({
         </Banda>
         {!soloVer && (
           <p className="mt-2 text-xs leading-relaxed text-ink-faint">
-            El plan sale de Ajustes y lo puedes cambiar según lo que diga tu veterinario. Toca
+            El plan sale de Ajustes y lo puedes cambiar según lo que diga tu veterinario. {toca()}{' '}
             cualquier línea para anotar lo que aplicaste de verdad.
           </p>
         )}
