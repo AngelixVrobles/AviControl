@@ -61,7 +61,7 @@ export function FichaGastos({
       detalle: g.cantidadQq ? `${num(g.cantidadQq, 1)} qq · ${money(g.monto / g.cantidadQq)} el quintal` : undefined,
       gasto: g,
     })),
-  ].sort((a, b) => b.fecha.localeCompare(a.fecha))
+  ].sort((a, b) => b.fecha.localeCompare(a.fecha) || ('gasto' in b ? b.gasto.creado : 0) - ('gasto' in a ? a.gasto.creado : 0))
 
   const hojas = !soloVer && (
     <>

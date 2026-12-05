@@ -244,7 +244,8 @@ export async function guardarFactura(
           fase: alimento ? g.fase : undefined,
           pagadoPor: i >= 0 ? i : undefined,
           factura: meta,
-          creado: ahora,
+          // Uno detrás del otro, en el orden de la factura: el número ya no lo dice.
+          creado: ahora + nuevos.length,
         }),
       )
       // La factura de los pollitos dice de qué incubadora vinieron, si el ciclo no lo tiene.

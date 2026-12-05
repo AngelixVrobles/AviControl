@@ -1,4 +1,5 @@
 import type { Abono, CategoriaDeuda, Deuda, Socio } from '../db/schema'
+import { porFecha } from './orden'
 
 export const CATEGORIAS_DEUDA: { id: CategoriaDeuda; label: string }[] = [
   { id: 'estructura', label: 'Estructura' },
@@ -45,7 +46,7 @@ const fracciones = (socios: Socio[]): number[] => {
 export function estadoDeuda(deuda: Deuda, abonos: Abono[]): EstadoDeuda {
   const propios = abonos
     .filter((a) => a.deudaId === deuda.id)
-    .sort((a, b) => a.fecha.localeCompare(b.fecha))
+    .sort(porFecha)
   const abonado = propios.reduce((a, x) => a + x.monto, 0)
   const saldo = Math.max(0, deuda.monto - abonado)
 

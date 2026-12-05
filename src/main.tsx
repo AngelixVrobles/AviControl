@@ -9,6 +9,7 @@ import { Lotes } from './screens/Lotes'
 import { iniciarActualizaciones } from './lib/actualizacion'
 import { iniciarInstalacion } from './lib/instalar'
 import { aprenderPreciosAlimento } from './db/alimento'
+import { iniciarSincronia } from './db/sincronia'
 
 // Inicio y Ciclos van en el paquete de entrada; las demás pantallas se bajan
 // cuando se abren. Antes la app entera —765 kB— tenía que llegar antes de
@@ -89,8 +90,8 @@ const router = createBrowserRouter([
 ])
 
 // Que el navegador no borre la base cuando le falte espacio: la granja entera
-// vive aquí y no hay copia en internet. Con la app instalada se concede sin
-// preguntar; si no, queda como estaba.
+// vive aquí, y sin conectarla no hay copia en internet. Con la app instalada
+// se concede sin preguntar; si no, queda como estaba.
 navigator.storage
   ?.persisted?.()
   .then((ya) => ya || navigator.storage.persist())
@@ -100,6 +101,8 @@ iniciarActualizaciones()
 iniciarInstalacion()
 // Lo último que costó cada tipo de alimento, para estimar lo que falta comprar.
 aprenderPreciosAlimento().catch(() => {})
+// Con la granja conectada, el teléfono y la computadora se ponen al día.
+iniciarSincronia()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

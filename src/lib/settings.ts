@@ -151,13 +151,46 @@ export function leerGalpones(guardado: Record<string, unknown>): Galpon[] {
 export function reemplazarSettings(nuevos: Record<string, unknown>) {
   const next = completar(nuevos)
   localStorage.setItem(KEY, JSON.stringify(next))
-  window.dispatchEvent(new Event('settings-changed'))
+  avisar({ claves: Object.keys(next) })
   return next
 }
 
 export function saveSettings(patch: Partial<Settings>) {
   const next = { ...getSettings(), ...patch }
   localStorage.setItem(KEY, JSON.stringify(next))
-  window.dispatchEvent(new Event('settings-changed'))
+  avisar({ claves: Object.keys(patch) })
+  return next
+}
+
+/** Qué cambió: `claves` si fue en este teléfono, `remoto` si llegó de la otra computadora. */
+export interface CambioDeAjustes {
+  claves?: string[]
+  remoto?: boolean
+}
+
+function avisar(detalle: CambioDeAjustes) {
+  window.dispatchEvent(new CustomEvent<CambioDeAjustes>('settings-changed', { detail: detalle }))
+}
+
+// Lo que es de este teléfono y no de la granja: cuándo se respaldó aquí. Lo
+// demás —los galpones, el plan de vacunas, los precios— es igual en el
+// teléfono y en la PC.
+const DEL_TELEFONO = ['ultimoRespaldo'] as const
+
+/** Si el cambio es de la granja y hay que mandarlo a la otra computadora. */
+export const esDeLaGranja = (claves: string[]) =>
+  claves.some((k) => !(DEL_TELEFONO as readonly string[]).includes(k))
+
+export function ajustesDeGranja(): Record<string, unknown> {
+  const { ultimoRespaldo: _u, ...granja } = getSettings()
+  return granja
+}
+
+/** Los ajustes que llegaron de la otra computadora, sin tocar lo de este teléfono. */
+export function aplicarAjustesDeGranja(granja: Record<string, unknown>) {
+  const { ultimoRespaldo } = getSettings()
+  const next = completar({ ...granja, ultimoRespaldo })
+  localStorage.setItem(KEY, JSON.stringify(next))
+  avisar({ remoto: true })
   return next
 }

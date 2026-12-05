@@ -209,7 +209,7 @@ test('lee la factura, pone cada alimento en su ciclo y anota todo junto', async 
 
   const gastos = await page.evaluate(async () => {
     const { db } = await import('/src/db/schema.ts')
-    return (await db.gastos.toArray()).map((g) => ({
+    return (await db.gastos.toArray()).sort((a, b) => a.creado - b.creado).map((g) => ({
       loteId: g.loteId,
       categoria: g.categoria,
       monto: g.monto,

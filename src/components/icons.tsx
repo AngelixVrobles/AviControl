@@ -184,3 +184,20 @@ export function LogoAviControl({
     </svg>
   )
 }
+
+// La computadora de la granja: la que ve lo mismo que el teléfono.
+export const IconComputadora = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <rect x="3" y="4" width="18" height="12" rx="1.5" />
+    <path d="M9 20h6M12 16v4" />
+  </svg>
+)
+
+export const IconSincronizar = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M19.5 10A7.5 7.5 0 0 0 6 6.6L4.5 8" />
+    <path d="M4.5 4v4h4" />
+    <path d="M4.5 14A7.5 7.5 0 0 0 18 17.4l1.5-1.4" />
+    <path d="M19.5 20v-4h-4" />
+  </svg>
+)

@@ -54,6 +54,8 @@ export default defineConfig({
         // Las letras van en el paquete y se guardan con la app: abre igual sin
         // internet desde la primera vez.
         globPatterns: ['**/*.{js,css,html,woff2}'],
+        // El servidor de la granja no es una página de la app.
+        navigateFallbackDenylist: [/^\/api\//],
       },
       manifest: {
         name: 'AviControl',

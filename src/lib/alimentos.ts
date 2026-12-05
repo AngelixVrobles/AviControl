@@ -120,6 +120,7 @@ export function alimentoPorTipo(lote: Lote, registros: Registro[], gastos: Gasto
   const diaDe = (fecha: string) => diasEntre(lote.fechaInicio, fecha)
   const compras = comprasAlimento(gastos).filter((g) => (g.cantidadQq ?? 0) !== 0)
 
+  const creadoDe = new Map(compras.map((g) => [g.id, g.creado ?? 0]))
   const partidas: Partida[] = compras
     .filter((g) => (g.cantidadQq ?? 0) > 0)
     .map((g) => {
@@ -135,7 +136,12 @@ export function alimentoPorTipo(lote: Lote, registros: Registro[], gastos: Gasto
         precioQq: g.monto > 0 ? g.monto / g.cantidadQq! : undefined,
       }
     })
-    .sort((a, b) => ordenFase(a.fase) - ordenFase(b.fase) || a.fecha.localeCompare(b.fecha) || a.gastoId - b.gastoId)
+    .sort(
+      (a, b) =>
+        ordenFase(a.fase) - ordenFase(b.fase) ||
+        a.fecha.localeCompare(b.fecha) ||
+        creadoDe.get(a.gastoId)! - creadoDe.get(b.gastoId)!,
+    )
 
   const elegidos = new Map<number, FaseId>()
   for (const r of registros) if (r.alimentoFase) elegidos.set(diaDe(r.fecha), r.alimentoFase)

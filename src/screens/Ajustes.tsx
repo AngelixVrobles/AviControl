@@ -28,6 +28,8 @@ import { IconClose } from '../components/icons'
 import { confirmar, toast } from '../components/confirm'
 import { ClaveApi, ElegirModelo } from '../components/ClaveApi'
 import { useClaveApi } from '../lib/claveApi'
+import { SeccionGranja } from '../components/Granja'
+import { useConexion } from '../components/useSincronia'
 
 // El respaldo y el ciclo del socio son texto: en Android salen como .txt.
 const TIPOS_RESPALDO = 'application/json,.json,text/plain,.txt'
@@ -39,6 +41,7 @@ export function Ajustes() {
   const { respaldar } = useRespaldo()
   const abrirCiclo = useAbrirCiclo()
   const api = useClaveApi()
+  const conectada = !!useConexion()
   // Lo que había antes de la última restauración, si se quiere volver a eso.
   const copia = useLiveQuery(() => db.copias.orderBy('creado').last(), [])
   const conteos = useLiveQuery(async () => {
@@ -88,7 +91,7 @@ export function Ajustes() {
     if (
       !(await confirmar({
         titulo: 'Restaurar respaldo',
-        mensaje: `El respaldo ${cuando} trae ${trae}. Reemplaza lo que hay ahora (${hay}); lo de ahora se guarda en el teléfono y puedes volver a ello desde Ajustes.`,
+        mensaje: `El respaldo ${cuando} trae ${trae}. Reemplaza lo que hay ahora (${hay}); lo de ahora se guarda en el teléfono y puedes volver a ello desde Ajustes.${conectada ? ' También cambia en la otra computadora de la granja.' : ''}`,
         confirmar: 'Restaurar',
         peligro: true,
       }))
@@ -192,7 +195,7 @@ export function Ajustes() {
     if (
       !(await confirmar({
         titulo: 'Borrar todos los datos',
-        mensaje: queSeBorra(conteos),
+        mensaje: queSeBorra(conteos, conectada),
         confirmar: 'Borrar todo',
         peligro: true,
       }))
@@ -224,6 +227,8 @@ export function Ajustes() {
           <span className="shrink-0 font-semibold text-forest-600">Volver a eso</span>
         </button>
       )}
+
+      <SeccionGranja />
 
       <Seccion className="mb-3 mt-8" etiqueta="Producción" />
       <Banda className="divide-y divide-line">
@@ -359,12 +364,12 @@ export function Ajustes() {
 
       <Seccion className="mb-3 mt-8 text-clay-text" etiqueta="Zona de peligro" />
       <Banda className="space-y-3 px-5 py-4">
-        <p className="text-sm leading-relaxed text-ink-soft">{queSeBorra(conteos)}</p>
+        <p className="text-sm leading-relaxed text-ink-soft">{queSeBorra(conteos, conectada)}</p>
         <DangerButton onClick={borrarTodo}>Borrar todo</DangerButton>
       </Banda>
 
       <p className="mt-8 text-center text-sm text-ink-soft">
-        AviControl · v{__APP_VERSION__} · datos locales ·{' '}
+        AviControl · v{__APP_VERSION__} · {conectada ? 'sincronizada' : 'datos locales'} ·{' '}
         <button type="button" onClick={() => setNovedades(true)} className="-my-3 py-3 font-medium text-forest-600">
           Qué hay de nuevo
         </button>
@@ -397,11 +402,16 @@ export function Ajustes() {
 // Lo que se va con «Borrar todo», con su cuenta y sin lo que está en cero: el
 // mismo texto encima del botón y en la confirmación. Antes los dos nombraban
 // solo ciclos, registros, gastos y ventas.
-function queSeBorra(c?: Record<
-  'ciclos' | 'registros' | 'gastos' | 'ventas' | 'pesajes' | 'aplicaciones' | 'entregas' | 'deudas' | 'abonos',
-  number
->): string {
-  const aviso = 'Los ajustes de la granja se quedan. No se puede deshacer y no hay copia en internet.'
+function queSeBorra(
+  c?: Record<
+    'ciclos' | 'registros' | 'gastos' | 'ventas' | 'pesajes' | 'aplicaciones' | 'entregas' | 'deudas' | 'abonos',
+    number
+  >,
+  conectada = false,
+): string {
+  const aviso = conectada
+    ? 'Los ajustes de la granja se quedan. También se borra en la otra computadora de la granja, y no se puede deshacer.'
+    : 'Los ajustes de la granja se quedan. No se puede deshacer y no hay copia en internet.'
   // Mientras se cuentan los datos no se sabe qué hay: el aviso general.
   if (!c) return `Borra todos los ciclos con lo anotado en ellos y las deudas de la granja. ${aviso}`
   const lista = enumerar([
