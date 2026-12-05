@@ -8,6 +8,7 @@ import { codigoDelEnlace, codigoValido, enlaceGranja, mostrarCodigo, normalizarC
 import { num, plural } from '../lib/format'
 import { textoEstado } from '../lib/estadoSync'
 import { leerConexion } from '../lib/conexion'
+import { elOtro, enComputadora, esteAparato } from '../lib/aparato'
 import { Banda, Button, Field, Input, Seccion, Sheet } from './ui'
 import { confirmar, toast } from './confirm'
 import { useConexion, useSincronia } from './useSincronia'
@@ -57,11 +58,11 @@ export function SeccionGranja() {
   async function quitar() {
     const falta =
       s.pendientes > 0
-        ? ` ${num(s.pendientes)} ${plural(s.pendientes, 'cambio que no se ha mandado no llega', 'cambios que no se han mandado no llegan')} a la otra.`
+        ? ` ${num(s.pendientes)} ${plural(s.pendientes, 'cambio que no se ha mandado no llega', 'cambios que no se han mandado no llegan')} a ${elOtro()}.`
         : ''
     const ok = await confirmar({
-      titulo: 'Desconectar esta computadora',
-      mensaje: `Deja de sincronizar con la granja. Los datos se quedan aquí, y en la otra computadora siguen los suyos.${falta}`,
+      titulo: `Desconectar ${esteAparato()}`,
+      mensaje: `Deja de sincronizar con la granja. Los datos se quedan aquí, y en ${elOtro()} siguen los suyos.${falta}`,
       confirmar: 'Desconectar',
       peligro: true,
     })
@@ -73,12 +74,13 @@ export function SeccionGranja() {
   return (
     <>
       <Seccion
-        className="mb-3 mt-8"
+        className="mb-3 mt-8 scroll-mt-6"
+        id="sincronia"
         etiqueta="Teléfono y computadora"
         nota={
           s.conexion
-            ? 'Lo que anotas aquí aparece en la otra, y lo de la otra aquí, cuando las dos tienen internet.'
-            : 'Usa la app también en la computadora, con los mismos datos: lo que anotes en una aparece en la otra.'
+            ? `Lo que anotas aquí aparece en ${elOtro()}, y lo de ${elOtro()} aquí, cuando los dos tienen internet.`
+            : 'Usa la app también en la computadora, con los mismos datos: lo que anotes en uno aparece en el otro.'
         }
       />
       <Banda className="space-y-3 px-5 py-4">
@@ -99,7 +101,7 @@ export function SeccionGranja() {
               onClick={() => void quitar()}
               className="-mb-1 w-full py-2 text-center text-sm font-medium text-ink-soft"
             >
-              Desconectar esta computadora
+              Desconectar {esteAparato()}
             </button>
           </>
         ) : (
@@ -109,7 +111,7 @@ export function SeccionGranja() {
               Crear el código de la granja
             </Button>
             <p className="text-xs leading-relaxed text-ink-faint">
-              Créalo en el teléfono donde están tus datos. En la otra computadora, toca «Tengo un código».
+              Créalo en el teléfono donde están tus datos. En la computadora, toca «Tengo un código».
             </p>
             <Button variant="soft" block onClick={() => setConectar(true)}>
               Tengo un código
@@ -149,7 +151,7 @@ function Qr({ texto, className }: { texto: string; className?: string }) {
   )
 }
 
-/** El código de la granja para conectar otra computadora: QR, letras y enlace. */
+/** El código de la granja para conectar la computadora: QR, letras y enlace. */
 export function HojaCodigo({ open, onClose }: { open: boolean; onClose: () => void }) {
   const conexion = useConexion()
   const pendientes = useLiveQuery(() => db.cambios.count(), [], 0)
@@ -172,7 +174,7 @@ export function HojaCodigo({ open, onClose }: { open: boolean; onClose: () => vo
   return (
     <Sheet open={open} onClose={onClose} title="El código de la granja">
       <p className="text-sm leading-relaxed text-ink-soft">
-        En la otra computadora, abre la app, ve a Ajustes y toca «Tengo un código». Escanea este QR con su cámara,
+        En la computadora, abre la app, ve a Ajustes y toca «Tengo un código». Escanea este QR con su cámara,
         escribe las letras o abre el enlace.
       </p>
       <div className="mx-auto mt-4 w-full max-w-[16rem] overflow-hidden rounded-xl border border-line">
@@ -199,7 +201,7 @@ export function HojaCodigo({ open, onClose }: { open: boolean; onClose: () => vo
         </Button>
       </div>
       <p className="mt-4 text-xs leading-relaxed text-ink-faint">
-        Quien tenga este código ve y cambia los datos de la granja: compártelo solo con tus computadoras.
+        Quien tenga este código ve y cambia los datos de la granja: no se lo des a nadie más.
       </p>
     </Sheet>
   )
@@ -418,7 +420,7 @@ export function EnlaceDeGranja() {
     if (!codigo) return
     history.replaceState(history.state, '', location.pathname + location.search)
     if (leerConexion()?.codigo === codigo) {
-      toast('Esta computadora ya está conectada a la granja.')
+      toast(enComputadora() ? 'Esta computadora ya está conectada a la granja.' : 'Este teléfono ya está conectado a la granja.')
       programar(0)
       return
     }

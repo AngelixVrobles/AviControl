@@ -137,7 +137,7 @@ export function DeudaSheet({
           fijas={editar?.socios?.length ?? 0}
         />
 
-        <Button
+        <Button data-guardar
           block
           disabled={!valido || ocupado || !!errorFechaFutura(fecha)}
           motivo={!valido ? 'Falta el concepto o el monto.' : undefined}
@@ -254,7 +254,7 @@ export function AbonoSheet({
             </div>
           ))}
 
-        <Button
+        <Button data-guardar
           block
           disabled={valor <= 0 || ocupado || !!errorFechaFutura(fecha)}
           motivo={valor <= 0 ? 'Falta el monto del abono.' : undefined}

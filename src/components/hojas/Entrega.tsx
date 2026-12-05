@@ -200,7 +200,7 @@ export function EntregaSheet({
             </div>
           ))}
 
-        <Button
+        <Button data-guardar
           block
           className="h-14"
           disabled={valor <= 0 || de === a || ocupado || !!errorFechaFutura(fecha)}

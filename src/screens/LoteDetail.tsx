@@ -17,6 +17,8 @@ import { resumenPesada } from "../lib/pesada";
 import { porGravedad } from "../lib/alerts";
 import { TarjetaArranque } from "../components/Arranque";
 import { useVolver } from "../components/useVolver";
+import { useAtajos } from "../components/atajos";
+import { esteAparato } from "../lib/aparato";
 import { hojasDelCiclo } from "../lib/exportar";
 import { crearXlsx, TIPO_XLSX } from "../lib/xlsx";
 import { entregarArchivo, nombreArchivo } from "../lib/archivo";
@@ -80,6 +82,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "dinero", label: "Dinero" },
 ];
 
+const HOJAS_DE_AFUERA = new Set(["registro", "pesaje", "gasto", "ingreso"]);
+
 export function LoteDetail() {
   const { id } = useParams();
   const nav = useNavigate();
@@ -105,13 +109,33 @@ export function LoteDetail() {
   }
 
   const [searchParams, setSearchParams] = useSearchParams();
+  // Se llega a anotar desde fuera: el botón de abajo (?reg=1, el día), la barra
+  // de la computadora o una tecla (?hoja=gasto…).
   useEffect(() => {
-    if (searchParams.get("reg") !== "1") return;
-    abrir("registro");
+    const hoja = searchParams.get("hoja") ?? (searchParams.get("reg") === "1" ? "registro" : null);
+    if (!hoja) return;
+    if (HOJAS_DE_AFUERA.has(hoja)) abrir(hoja as SheetKind);
     const next = new URLSearchParams(searchParams);
     next.delete("reg");
+    next.delete("hoja");
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
+
+  // Las teclas, con lo mismo que dejan los botones: en un ciclo cerrado o
+  // compartido no hay qué anotar, y las toma la app, que pregunta en cuál.
+  const anotable = data && data.lote.estado === "activo" && !data.lote.compartido;
+  useAtajos(
+    !anotable
+      ? {}
+      : sinAves(data.metrics)
+        ? { g: () => abrir("gasto") }
+        : {
+            r: () => abrir("registro"),
+            p: () => abrir("pesaje"),
+            g: () => abrir("gasto"),
+            v: () => abrir("ingreso"),
+          },
+  );
 
   const tab = (searchParams.get("t") as Tab) || "hoy";
   function setTab(t: Tab) {
@@ -183,7 +207,7 @@ export function LoteDetail() {
   async function quitarCopia() {
     const ok = await confirmar({
       titulo: "Quitar esta copia",
-      mensaje: `Se quita de este teléfono la copia de ${lote.nombre}. El ciclo sigue en el teléfono de ${lote.compartido?.de ?? "tu socio"}, y te lo puede mandar otra vez.`,
+      mensaje: `Se quita de ${esteAparato()} la copia de ${lote.nombre}. El ciclo sigue en el teléfono de ${lote.compartido?.de ?? "tu socio"}, y te lo puede mandar otra vez.`,
       confirmar: "Quitar",
       peligro: true,
     });

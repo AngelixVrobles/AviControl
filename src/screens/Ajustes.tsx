@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useLocation } from 'react-router-dom'
 import { db } from '../db/schema'
 import { getSettings, reemplazarSettings, saveSettings, type Galpon, type Settings } from '../lib/settings'
 import { useLotes, useOcupacion, useSettings } from '../lib/hooks'
@@ -30,6 +31,7 @@ import { ClaveApi, ElegirModelo } from '../components/ClaveApi'
 import { useClaveApi } from '../lib/claveApi'
 import { SeccionGranja } from '../components/Granja'
 import { useConexion } from '../components/useSincronia'
+import { elOtro, enComputadora, esteAparato } from '../lib/aparato'
 
 // El respaldo y el ciclo del socio son texto: en Android salen como .txt.
 const TIPOS_RESPALDO = 'application/json,.json,text/plain,.txt'
@@ -42,6 +44,12 @@ export function Ajustes() {
   const abrirCiclo = useAbrirCiclo()
   const api = useClaveApi()
   const conectada = !!useConexion()
+  // Desde la barra de la computadora se llega directo a una sección (…/ajustes#sincronia).
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (!/^#[\w-]+$/.test(hash)) return
+    document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
+  }, [hash])
   // Lo que había antes de la última restauración, si se quiere volver a eso.
   const copia = useLiveQuery(() => db.copias.orderBy('creado').last(), [])
   const conteos = useLiveQuery(async () => {
@@ -91,7 +99,7 @@ export function Ajustes() {
     if (
       !(await confirmar({
         titulo: 'Restaurar respaldo',
-        mensaje: `El respaldo ${cuando} trae ${trae}. Reemplaza lo que hay ahora (${hay}); lo de ahora se guarda en el teléfono y puedes volver a ello desde Ajustes.${conectada ? ' También cambia en la otra computadora de la granja.' : ''}`,
+        mensaje: `El respaldo ${cuando} trae ${trae}. Reemplaza lo que hay ahora (${hay}); lo de ahora se guarda aquí y puedes volver a ello desde Ajustes.${conectada ? ` También cambia en ${elOtro()}.` : ''}`,
         confirmar: 'Restaurar',
         peligro: true,
       }))
@@ -214,7 +222,7 @@ export function Ajustes() {
     <div className="animate-rise pt-3">
       <h1 className="font-display text-2xl font-semibold">Ajustes</h1>
 
-      <AvisoRespaldo ultimo={s.ultimoRespaldo} onRespaldar={respaldar} onRestaurar={pickFile} />
+      <AvisoRespaldo ultimo={s.ultimoRespaldo} conectada={conectada} onRespaldar={respaldar} onRestaurar={pickFile} />
       {copia && (
         <button
           type="button"
@@ -410,7 +418,7 @@ function queSeBorra(
   conectada = false,
 ): string {
   const aviso = conectada
-    ? 'Los ajustes de la granja se quedan. También se borra en la otra computadora de la granja, y no se puede deshacer.'
+    ? `Los ajustes de la granja se quedan. También se borra en ${elOtro()}, y no se puede deshacer.`
     : 'Los ajustes de la granja se quedan. No se puede deshacer y no hay copia en internet.'
   // Mientras se cuentan los datos no se sabe qué hay: el aviso general.
   if (!c) return `Borra todos los ciclos con lo anotado en ellos y las deudas de la granja. ${aviso}`
@@ -436,17 +444,21 @@ function cuantos(ciclos = 0, registros = 0) {
 
 function AvisoRespaldo({
   ultimo,
+  conectada,
   onRespaldar,
   onRestaurar,
 }: {
   ultimo: string | null
+  conectada: boolean
   onRespaldar: () => void
   onRestaurar: () => void
 }) {
   const dias = diasSinRespaldo(ultimo)
   // Con un respaldo de esta semana no hay nada que avisar: el ámbar siempre
-  // encendido dejaba de verse cuando de verdad tocaba.
-  const toca = dias == null || dias >= DIAS_PARA_RECORDAR
+  // encendido dejaba de verse cuando de verdad tocaba. Con la granja conectada,
+  // el servidor ya tiene una copia: el respaldo es una más.
+  const toca = !conectada && (dias == null || dias >= DIAS_PARA_RECORDAR)
+  const pc = enComputadora()
   const texto = toca ? 'text-amber-text' : 'text-ink-soft'
   return (
     <div
@@ -456,11 +468,12 @@ function AvisoRespaldo({
       )}
     >
       <div className={clsx('font-display text-base font-semibold', toca ? 'text-amber-text' : 'text-ink')}>
-        Tus datos viven solo en este teléfono
+        {conectada ? 'Tus datos están también en la granja' : `Tus datos viven solo en ${esteAparato()}`}
       </div>
       <p className={clsx('mt-1 text-sm leading-relaxed', texto)}>
-        Si lo pierdes o lo cambias, se pierde todo. No hay copia en internet: guarda el respaldo
-        fuera del teléfono, en WhatsApp, el correo o Drive.
+        {conectada
+          ? `El teléfono y la computadora se pasan todo por internet. El respaldo es una copia más, por si acaso.`
+          : `${pc ? 'Si se daña o la cambias' : 'Si lo pierdes o lo cambias'}, se pierde todo. No hay copia en internet: guarda el respaldo fuera de ${pc ? 'ella' : 'él'}, en WhatsApp, el correo o Drive.`}
       </p>
       <p className={clsx('mt-2 text-sm font-medium', texto)}>
         {ultimo

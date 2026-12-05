@@ -1,13 +1,7 @@
-import { useState } from 'react'
 import { clsx } from 'clsx'
-import { useLiveQuery } from 'dexie-react-hooks'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { IconChart, IconGear, IconHome, IconLapiz, IconPollito } from './icons'
-import { Sheet } from './ui'
-import { db, type Lote } from '../db/schema'
-import { diasEntre } from '../lib/format'
-import { nombreGalpon } from '../lib/galpones'
-import { useHoy, useLotes, useSettings } from '../lib/hooks'
+import { useAnotar } from './Anotar'
 
 const items = [
   { to: '/', label: 'Inicio', Icon: IconHome, end: true },
@@ -16,28 +10,19 @@ const items = [
   { to: '/ajustes', label: 'Ajustes', Icon: IconGear, end: false },
 ]
 
+// En la computadora no va: ahí está la barra de la izquierda.
 export function BottomNav() {
-  const nav = useNavigate()
-  const activos = useLotes('activo')
-  const [elegir, setElegir] = useState(false)
-
-  function registrar() {
-    if (!activos?.length) return nav('/lotes/nuevo')
-    if (activos.length === 1) return nav(`/lotes/${activos[0].id}?reg=1`)
-    // Con dos ciclos o más se pregunta en cuál. Antes llevaba a la lista, y
-    // había que abrir el ciclo y buscar dónde se anotaba el día.
-    setElegir(true)
-  }
+  const { anotar, hoja } = useAnotar()
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper safe-b">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper safe-b lg:hidden">
       <div className="mx-auto grid max-w-md grid-cols-5 items-end px-2 pb-1 pt-1.5">
         {items.slice(0, 2).map((it) => (
           <Tab key={it.to} {...it} />
         ))}
         <div className="flex flex-col items-center">
           <button
-            onClick={registrar}
+            onClick={() => anotar('registro')}
             className="grid h-14 w-14 -translate-y-3 place-items-center rounded-full bg-forest-600 text-paper-raised shadow-pop transition active:scale-90"
             aria-label="Registrar día"
           >
@@ -49,75 +34,8 @@ export function BottomNav() {
           <Tab key={it.to} {...it} />
         ))}
       </div>
-      <ElegirCiclo
-        open={elegir}
-        lotes={activos ?? []}
-        onClose={() => setElegir(false)}
-        onElegir={(id) => {
-          setElegir(false)
-          nav(`/lotes/${id}?reg=1`)
-        }}
-      />
+      {hoja}
     </nav>
-  )
-}
-
-function ElegirCiclo({
-  open,
-  lotes,
-  onClose,
-  onElegir,
-}: {
-  open: boolean
-  lotes: Lote[]
-  onClose: () => void
-  onElegir: (id: number) => void
-}) {
-  const hoy = useHoy()
-  const settings = useSettings()
-  // Cuáles ya tienen el día de hoy: el que falta es casi siempre el que se busca.
-  const anotados = useLiveQuery(
-    async () =>
-      open
-        ? new Set(
-            (await db.registros.where('fecha').equals(hoy).toArray()).filter((r) => !r.soloPeso).map((r) => r.loteId),
-          )
-        : new Set<number>(),
-    [open, hoy],
-  )
-  return (
-    <Sheet open={open} onClose={onClose} title="¿En cuál ciclo anotas?">
-      <div className="space-y-2">
-        {lotes.map((l) => {
-          const listo = anotados?.has(l.id)
-          const galpon = nombreGalpon(l, settings)
-          return (
-            <button
-              key={l.id}
-              type="button"
-              onClick={() => onElegir(l.id)}
-              className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl2 border border-line bg-paper-raised p-4 text-left transition active:scale-[0.98]"
-            >
-              <div className="min-w-0">
-                <div className="truncate font-display text-base font-semibold">{l.nombre}</div>
-                <div className="truncate text-sm text-ink-soft tnum">
-                  Día {diasEntre(l.fechaInicio, hoy)}
-                  {galpon ? ` · ${galpon}` : ''}
-                </div>
-              </div>
-              <span
-                className={clsx(
-                  'shrink-0 text-sm font-medium',
-                  listo ? 'text-forest-600' : 'text-amber-text',
-                )}
-              >
-                {listo ? 'Hoy ya está' : 'Falta hoy'}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-    </Sheet>
   )
 }
 

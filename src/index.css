@@ -195,6 +195,22 @@
   animation: hoja-sube 0.42s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
+/* En la computadora la hoja es una ventana: aparece en su sitio, sin subir. */
+@keyframes ventana-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-ventana {
+  animation: ventana-aparece 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .animate-aparecer {
   animation: aparecer 0.2s ease-out;
 }

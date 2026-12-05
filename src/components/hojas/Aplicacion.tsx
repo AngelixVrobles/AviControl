@@ -191,7 +191,7 @@ export function AplicacionSheet({
           <Input value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Lote del frasco, quién aplicó…" />
         </Field>
 
-        <Button
+        <Button data-guardar
           block
           className="h-14"
           disabled={!nombre.trim() || ocupado || !!errorFechaDelCiclo(fecha, lote)}

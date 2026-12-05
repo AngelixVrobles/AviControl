@@ -4,16 +4,26 @@ import { createPortal } from 'react-dom'
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode, SelectHTMLAttributes } from 'react'
 import { IconChevron, IconClose } from './icons'
 import { useArrastreHoja, usePresencia } from './usePresencia'
-import { registrarHoja } from './hojasAbiertas'
+import { esLaDeArriba, registrarHoja } from './hojasAbiertas'
+import { usePantallaAncha } from './usePantalla'
+import { enComputadora } from '../lib/aparato'
 
 // El papel es la superficie, no la tarjeta: una banda a sangre con filete
 // arriba y abajo, como el renglón de una hoja de control impresa. Ya no hay
 // sombra —lo que dice qué importa es el titular de la sección— y lo que sigue
 // siendo caja es lo que de verdad se toca: las tarjetas de ciclo, los botones
-// de acción, las hojas que suben desde abajo.
+// de acción, las hojas que suben desde abajo. En la computadora, en columnas,
+// una banda a sangre se pegaba con la de al lado: ahí es una tarjeta.
 export function Banda({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={clsx('-mx-5 border-y border-line bg-paper-raised', className)}>{children}</div>
+    <div
+      className={clsx(
+        '-mx-5 border-y border-line bg-paper-raised lg:mx-0 lg:overflow-hidden lg:rounded-xl2 lg:border-x',
+        className,
+      )}
+    >
+      {children}
+    </div>
   )
 }
 
@@ -225,6 +235,10 @@ export function Sheet({
 }) {
   const { montado, saliendo } = usePresencia(open, SALIDA_HOJA_MS)
   const { dy, arrastrando, manejadores } = useArrastreHoja(open, onClose)
+  // En la computadora es una ventana en el centro: desde abajo, a lo ancho de
+  // la pantalla, quedaba lejos del ratón y estirada.
+  const ventana = usePantallaAncha()
+  const caja = useRef<HTMLDivElement>(null)
 
   // Mientras está abierta, el botón Atrás del teléfono la cierra.
   const cerrar = useRef(onClose)
@@ -235,7 +249,15 @@ export function Sheet({
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    // Solo la de arriba: antes Esc cerraba todas, y la pregunta de «¿Eliminar?»
+    // se llevaba con ella la hoja que se estaba llenando.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || !esLaDeArriba(cerrar)) return
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        cerrar.current()
+      } else if (e.key === 'Enter') guardarConEnter(e, caja.current)
+    }
     document.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -243,7 +265,15 @@ export function Sheet({
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = prev
     }
-  }, [open, onClose])
+  }, [open])
+
+  // Con teclado, se empieza a escribir sin buscar la casilla. En el teléfono
+  // no: el teclado taparía la hoja antes de verla.
+  useEffect(() => {
+    if (!open || !enComputadora()) return
+    const t = window.setTimeout(() => primeraCasilla(caja.current)?.focus(), 30)
+    return () => clearTimeout(t)
+  }, [open])
 
   if (!montado) return null
 
@@ -253,7 +283,11 @@ export function Sheet({
   // había dos diálogos a la vez para el lector de pantalla.
   return createPortal(
     <div
-      className={clsx('fixed inset-0 z-50 flex items-end justify-center', saliendo && 'pointer-events-none')}
+      className={clsx(
+        'fixed inset-0 z-50 flex justify-center',
+        ventana ? 'items-center p-6' : 'items-end',
+        saliendo && 'pointer-events-none',
+      )}
       aria-hidden={saliendo || undefined}
       inert={saliendo || undefined}
     >
@@ -267,40 +301,84 @@ export function Sheet({
           y el gesto de bajar para alcanzarlo era el mismo que la cerraba.
           Ahora solo se arrastra desde el asa y el título. */}
       <div
+        ref={caja}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="animate-hoja sheet-max-h relative flex w-full max-w-md flex-col rounded-t-xl3 border-t border-line bg-paper shadow-pop"
-        style={{
-          transform: saliendo ? 'translateY(100%)' : dy > 0 ? `translateY(${dy}px)` : undefined,
-          transition: arrastrando
-            ? 'none'
-            : saliendo
-              ? `transform ${SALIDA_HOJA_MS}ms cubic-bezier(0.4, 0, 1, 1)`
-              : 'transform 260ms cubic-bezier(0.32, 0.72, 0, 1)',
-        }}
+        className={clsx(
+          'relative flex w-full flex-col bg-paper shadow-pop',
+          ventana
+            ? 'animate-ventana max-h-[min(88dvh,56rem)] max-w-xl rounded-xl3 border border-line'
+            : 'animate-hoja sheet-max-h max-w-md rounded-t-xl3 border-t border-line',
+        )}
+        style={
+          ventana
+            ? saliendo
+              ? { opacity: 0, transform: 'scale(0.97)', transition: `opacity ${SALIDA_HOJA_MS}ms, transform ${SALIDA_HOJA_MS}ms` }
+              : undefined
+            : {
+                transform: saliendo ? 'translateY(100%)' : dy > 0 ? `translateY(${dy}px)` : undefined,
+                transition: arrastrando
+                  ? 'none'
+                  : saliendo
+                    ? `transform ${SALIDA_HOJA_MS}ms cubic-bezier(0.4, 0, 1, 1)`
+                    : 'transform 260ms cubic-bezier(0.32, 0.72, 0, 1)',
+              }
+        }
       >
-        <div className="shrink-0 touch-none px-5 pt-3" {...manejadores}>
-          <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />
+        <div className={clsx('shrink-0 px-5', ventana ? 'pt-5' : 'touch-none pt-3')} {...(ventana ? {} : manejadores)}>
+          {!ventana && <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />}
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="min-w-0 font-display text-xl font-semibold">{title}</h2>
             <button
               onClick={onClose}
               onPointerDown={(e) => e.stopPropagation()}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paper-sunken text-ink-soft"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paper-sunken text-ink-soft transition hover:text-ink"
               aria-label="Cerrar"
             >
               <IconClose width={19} height={19} />
             </button>
           </div>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(2rem+env(safe-area-inset-bottom))]">
+        <div
+          className={clsx(
+            'min-h-0 flex-1 overflow-y-auto overscroll-contain px-5',
+            ventana ? 'pb-6' : 'pb-[calc(2rem+env(safe-area-inset-bottom))]',
+          )}
+        >
           {children}
         </div>
       </div>
     </div>,
     document.body,
   )
+}
+
+// Las casillas donde se escribe: la fecha casi siempre ya está bien, así que
+// se empieza por la primera que no sea fecha.
+const CASILLA = 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not(:disabled)'
+function primeraCasilla(caja: HTMLElement | null): HTMLElement | null {
+  if (!caja) return null
+  const todas = [...caja.querySelectorAll<HTMLElement>(`${CASILLA}, textarea:not(:disabled), select:not(:disabled)`)]
+  return todas.find((c) => !(c instanceof HTMLInputElement && c.type === 'date')) ?? todas[0] ?? null
+}
+
+// Enter guarda: en la computadora, desde una casilla; con Control (o ⌘),
+// desde cualquier parte de la hoja. En el teléfono, Enter solo pasa a la casilla
+// siguiente, como siempre. Guarda el botón marcado con `data-guardar`.
+const NO_ESCRITURA = new Set(['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'range', 'color'])
+function guardarConEnter(e: KeyboardEvent, caja: HTMLElement | null) {
+  if (!caja || e.shiftKey || e.altKey || e.isComposing || e.repeat) return
+  const t = e.target instanceof HTMLElement ? e.target : null
+  if (t && t !== document.body && !caja.contains(t)) return
+  if (!(e.ctrlKey || e.metaKey)) {
+    if (!enComputadora()) return
+    if (!(t instanceof HTMLInputElement) || NO_ESCRITURA.has(t.type)) return
+  }
+  const boton = caja.querySelector<HTMLButtonElement>('button[data-guardar]:not(:disabled)')
+  if (!boton) return
+  e.preventDefault()
+  boton.click()
 }
 
 // Las pestañas de una pantalla: la marcada lleva el fondo claro, que se
@@ -354,14 +432,21 @@ export function EmptyState({
   title,
   text,
   action,
+  className,
 }: {
   icon: ReactNode
   title: string
   text: string
   action?: ReactNode
+  className?: string
 }) {
   return (
-    <div className="flex flex-col items-center rounded-xl2 border border-dashed border-line bg-paper-raised/60 px-6 py-12 text-center">
+    <div
+      className={clsx(
+        'flex flex-col items-center rounded-xl2 border border-dashed border-line bg-paper-raised/60 px-6 py-12 text-center',
+        className,
+      )}
+    >
       <div
         aria-hidden
         className="mb-4 grid h-16 w-16 place-items-center rounded-full bg-forest-50 text-forest-600"

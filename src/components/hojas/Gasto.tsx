@@ -289,7 +289,7 @@ export function GastoSheet({
               </Select>
             </Field>
           )}
-          <Button
+          <Button data-guardar
             block
             disabled={!(Number(monto) > 0) || ocupado || !!errorFechaFutura(fecha)}
             motivo={!(Number(monto) > 0) ? 'Falta el monto.' : undefined}

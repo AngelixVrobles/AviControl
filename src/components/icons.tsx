@@ -201,3 +201,35 @@ export const IconSincronizar = (p: SVGProps<SVGSVGElement>) => (
     <path d="M19.5 20v-4h-4" />
   </svg>
 )
+
+// La tabla: renglones y columnas, como la hoja de control.
+export const IconTabla = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <rect x="3" y="4" width="18" height="16" rx="1.5" />
+    <path d="M3 9.5h18M3 14.8h18M9.5 9.5V20" />
+  </svg>
+)
+
+// Lo que te deben: la mano que recibe.
+export const IconCobrar = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <circle cx="15" cy="7.5" r="3.5" />
+    <path d="M3 14h3.5l2.6 1.8h4.4a1.5 1.5 0 0 1 0 3H9" />
+    <path d="M3 20.5h9.6l7.3-3.7a1.6 1.6 0 0 0-1.5-2.8L14.5 15.8" />
+  </svg>
+)
+
+// Lo que debe la granja: la libreta del colmado.
+export const IconLibreta = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" />
+    <path d="M9 3v18M12.5 8h3.5M12.5 12h3.5" />
+  </svg>
+)
+
+export const IconTeclado = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <rect x="2.5" y="6" width="19" height="12" rx="1.5" />
+    <path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8" />
+  </svg>
+)

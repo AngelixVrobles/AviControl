@@ -97,7 +97,7 @@ export function EmpleadosSheet({
           Lo que les vayas pagando, anótalo como gasto de mano de obra: se descuenta de lo que falta.
         </p>
 
-        <Button
+        <Button data-guardar
           block
           disabled={!(valor > 0) || ocupado}
           motivo={!(valor > 0) ? 'Falta cuánto les pagas.' : undefined}

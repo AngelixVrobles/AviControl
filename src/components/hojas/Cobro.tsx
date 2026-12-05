@@ -192,7 +192,7 @@ export function CobroSheet({
         <Field label="Nota">
           <Input value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Opcional" />
         </Field>
-        <Button
+        <Button data-guardar
           block
           className="h-14"
           disabled={!(valor > 0) || deMas || !!errorFecha || ocupado}

@@ -180,7 +180,12 @@ export function PesajeSheet({
               value={entrada}
               onChange={(e) => setEntrada(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') agregar()
+                if (e.key !== 'Enter') return
+                // Con un peso, Enter lo añade. Vacía, en la computadora, Enter guarda el pesaje.
+                if (valorEntrada > 0) {
+                  e.preventDefault()
+                  agregar()
+                }
               }}
               placeholder={`Peso del ave ${pesos.length + 1} (lb)`}
               aria-label={`Peso del ave ${pesos.length + 1} en libras`}
@@ -337,7 +342,7 @@ export function PesajeSheet({
           />
         </Field>
 
-        <Button
+        <Button data-guardar
           block
           className="h-14"
           disabled={!muestra || ocupado || !!errorFechaDelCiclo(fecha, lote)}

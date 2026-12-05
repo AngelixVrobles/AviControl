@@ -9,7 +9,8 @@ type Filtro = 'activo' | 'cerrado' | 'todos'
 
 export function Lotes() {
   const [filtro, setFiltro] = useState<Filtro>('activo')
-  const todos = useResumen(filtro, { compartidos: true }) ?? []
+  const resumen = useResumen(filtro, { compartidos: true })
+  const todos = resumen ?? []
   const lista = todos.filter((d) => !d.lote.compartido)
   const compartidos = todos.filter((d) => d.lote.compartido)
 
@@ -27,7 +28,7 @@ export function Lotes() {
       </div>
 
       <Pestanas
-        className="mt-4"
+        className="mt-4 lg:max-w-md"
         etiqueta="Qué ciclos ver"
         valor={filtro}
         onCambio={setFiltro}
@@ -38,9 +39,14 @@ export function Lotes() {
         ]}
       />
 
-      <div className="mt-4 space-y-3">
-        {lista.length === 0 && compartidos.length === 0 ? (
+      {/* En la computadora, en cuadrícula: a lo ancho, una tarjeta tenía las cifras a un palmo del nombre. */}
+      <div className="mt-4 space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 2xl:grid-cols-3">
+        {/* Mientras carga, el hueco de la tarjeta: «Sin ciclos» por un instante asustaba. */}
+        {resumen == null ? (
+          <div role="status" aria-label="Cargando" className="h-36 animate-pulse rounded-xl2 bg-paper-sunken" />
+        ) : lista.length === 0 && compartidos.length === 0 ? (
           <EmptyState
+            className="lg:col-span-full"
             icon={<IconPollito width={28} height={28} />}
             title="Sin ciclos en esta vista"
             text="Cambia el filtro o crea un ciclo nuevo para empezar."
@@ -66,7 +72,7 @@ export function Lotes() {
             etiqueta="Compartidos contigo"
             nota="Ciclos que te mandó un socio: los ves, no los cambias, y no entran en tus cuentas."
           />
-          <div className="space-y-3">
+          <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 2xl:grid-cols-3">
             {compartidos.map((d) => (
               <LoteCard key={d.lote.id} data={d} />
             ))}

@@ -530,7 +530,7 @@ export function RegistroSheet({
           </button>
         )}
 
-        <Button
+        <Button data-guardar
           block
           className="h-14"
           disabled={

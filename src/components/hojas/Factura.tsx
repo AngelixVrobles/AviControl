@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { clsx } from 'clsx'
+import { esteAparato } from '../../lib/aparato'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type CategoriaGasto, type Factura, type FotoFactura, type Gasto, type Lote } from '../../db/schema'
 import {
@@ -198,7 +199,7 @@ export function FacturaSheet({
         <div className="space-y-4">
           <p className="text-sm leading-relaxed text-ink-soft">
             Para leer facturas con una foto, la app usa la API de Claude con tu clave: la misma de tu app de Facturas. Se pone
-            una sola vez y se queda en este teléfono.
+            una sola vez y se queda en {esteAparato()}.
           </p>
           <ClaveApi compacta />
         </div>

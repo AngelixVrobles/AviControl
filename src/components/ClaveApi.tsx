@@ -14,6 +14,7 @@ import {
 import { CLAVE_ACEPTADA, ErrorLectura, MENSAJE_ERROR, probarClave, type CodigoError } from '../lib/claude'
 import { Button, Field, Input } from './ui'
 import { confirmar, toast } from './confirm'
+import { elOtro, esteAparato } from '../lib/aparato'
 
 // La clave de la API con que se leen las facturas: se pega, se prueba con una
 // llamada de menos de un centavo y se guarda en este teléfono. Va en Ajustes y,
@@ -144,7 +145,9 @@ export function ClaveApi({
           spellCheck={false}
           enterKeyHint="done"
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && valor.trim() && !probando) probar()
+            if (e.key !== 'Enter' || !valor.trim() || probando) return
+            e.preventDefault()
+            probar()
           }}
         />
       </Field>
@@ -181,8 +184,8 @@ export function ClaveApi({
       </div>
       {!compacta && (
         <p className="text-xs leading-relaxed text-ink-faint">
-          Se queda solo en este teléfono: no va en el respaldo ni en el ciclo que le mandas a tu socio. Las fotos van
-          directo de tu teléfono a la API de Claude, y cada lectura la cobra la API a tu cuenta.
+          Se queda solo en {esteAparato()}: no va en el respaldo, ni en el ciclo que le mandas a tu socio, ni a{' '}
+          {elOtro()}. Las fotos van directo de aquí a la API de Claude, y cada lectura la cobra la API a tu cuenta.
         </p>
       )}
     </div>
