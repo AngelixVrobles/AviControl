@@ -1,6 +1,6 @@
 # AviControl
 
-> **PWA de gestión de pollos de engorde Cobb 500**, organizada alrededor del ciclo: registro diario en segundos, guía del día contra el estándar de la línea, muestreo de peso, precio mínimo de venta y control de sociedad. **Local-first**: todos los datos viven en el teléfono y funciona sin internet.
+> **PWA de gestión de pollos de engorde Cobb 500**, organizada alrededor del ciclo: registro diario en segundos, guía del día contra el estándar de la línea, muestreo de peso, precio mínimo de venta y control de sociedad. **Local-first**: los datos viven en el teléfono y funciona sin internet; con un código de la granja, el teléfono y la computadora llevan lo mismo.
 
 ![React](https://img.shields.io/badge/React-087EA4?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
@@ -24,7 +24,7 @@ App para engordadores que llevan el control de sus camadas en papel o en la cabe
 
 Está especializada en **Cobb 500**: las curvas de peso, consumo y conversión son la tabla *as-hatched* del [Cobb500 Broiler Performance & Nutrition Supplement (2022)](https://www.cobbgenetics.com/assets/Cobb-Files/2022-Cobb500-Broiler-Performance-Nutrition-Supplement.pdf), día por día del 0 al 56.
 
-Sin cuentas, sin servidor, sin internet: los datos se guardan en el dispositivo (IndexedDB) y se respaldan en un archivo `.json` que en el teléfono sale por el menú de compartir —Archivos, WhatsApp, Drive—. Hasta las letras van dentro de la app: abre igual sin señal desde la primera vez. Lo único que usa internet, si se quiere, es leer una factura con una foto: la foto va directo del teléfono a la API de Claude, con la clave de quien usa la app.
+Sin cuentas y sin internet: los datos se guardan en el dispositivo (IndexedDB) y se respaldan en un archivo `.json` que en el teléfono sale por el menú de compartir —Archivos, WhatsApp, Drive—. Hasta las letras van dentro de la app: abre igual sin señal desde la primera vez. Internet se usa solo para dos cosas, y las dos se eligen: leer una factura con una foto —la foto va directo del teléfono a la API de Claude, con la clave de quien usa la app— y llevar la misma granja en el teléfono y en la computadora, con un código que se crea en Ajustes.
 
 ## Lo que hace
 
@@ -39,6 +39,8 @@ Sin cuentas, sin servidor, sin internet: los datos se guardan en el dispositivo 
 - **Sociedad:** gastos y ganancias repartidos por porcentaje, lo que puso y cobró cada socio, quién le entrega cuánto a quién, y el ciclo enviado al socio como copia de solo lectura.
 - **Alertas y sanidad:** días sin registrar o sin pesar, mortalidad alta, conversión desviada del estándar, calor, cambios de fase, las vacunas del plan sanitario y los días de retiro de cada medicina antes de la venta.
 - **Reportes y respaldo:** comparación entre camadas, incubadoras y galpones, imagen para WhatsApp, Excel y PDF del ciclo, y respaldo `.json` que se revisa antes de restaurar.
+- **Teléfono y computadora:** la misma granja en los dos con un código —sin cuentas ni contraseñas—. Lo que se anota en uno sale en el otro, y sin señal espera y se manda al volver.
+- **En la computadora:** las secciones a la izquierda, Inicio y Reportes en columnas, las hojas como ventanas y **tablas** de los días, los gastos y las ventas con sus totales, que se ordenan por columna y se corrigen con un clic. Se anota con el teclado: R el día, G un gasto, V una venta, y Enter guarda.
 
 El detalle de cada función está en **[la lista completa](docs/funcionalidades.md)**.
 
@@ -49,20 +51,25 @@ El detalle de cada función está en **[la lista completa](docs/funcionalidades.
 - **Muestreo estadístico:** tamaño de muestra, intervalo de confianza del 95 % con corrección por población finita, CV y uniformidad.
 - **El mejor día de venta, al margen:** compara día por día el costo de la libra marginal con el precio de venta, porque cada día extra el pollo convierte peor.
 - **Facturas leídas con IA y revisadas con reglas:** la foto va del teléfono a la API de Claude, que devuelve JSON con un esquema fijo, y la app vuelve a revisar cada campo. Las reglas fiscales dominicanas —la forma del NCF y del e-NCF, el dígito verificador del RNC (módulo 11) y el QR de la DGII— se revisan en el teléfono; el ITBIS y el descuento se reparten al centavo para que lo anotado sume el total, y cada alimento va al ciclo según su fase y la edad del lote ese día. La foto se guarda antes de leerla, así que sin señal espera y se lee sola al volver.
-- **Local-first reactivo:** IndexedDB con Dexie y *live queries*; cada escritura vuelve a pintar solo las vistas afectadas, sin backend, y los respaldos viejos se migran solos.
+- **Local-first reactivo:** IndexedDB con Dexie y *live queries*; cada escritura vuelve a pintar solo las vistas afectadas, sin esperar a ningún servidor, y los respaldos viejos se migran solos.
+- **Sincronización sin cuentas:** un *middleware* de Dexie, debajo de todas las escrituras, anota cada fila que cambia en una bandeja de salida dentro de la misma transacción, y la app la sube cuando hay señal a una función de Vercel con Postgres (Neon). El servidor no sabe nada de pollos: guarda la última versión de cada fila con un número de cambio por granja, y cada aparato baja lo que cambió desde el último número que vio. Los ids nuevos son al azar entre 2⁵² y 2⁵³ para que el teléfono y la computadora anoten a la vez sin chocar, y la granja se conoce por el hash de su código: el código no se guarda.
+- **Una app, dos pantallas:** el diseño cambia por el ancho —desde 1024 px, barra lateral, columnas y ventanas— y el trato por el puntero: con ratón, el cursor espera en la primera casilla, Enter guarda y las teclas llevan a cada sección; con el dedo, nada salta solo.
 - **Archivos hechos en el teléfono:** el `.xlsx` se escribe sin librerías y el reporte se dibuja en Canvas 2D y se comparte con la Web Share API.
-- **Calidad:** pruebas con Vitest, pruebas de pantalla con Playwright en el tamaño de un iPhone y CI en cada PR.
+- **Calidad:** pruebas con Vitest, pruebas de pantalla con Playwright en el tamaño de un iPhone y de una computadora —la sincronización, contra el servidor de verdad con Postgres en memoria (PGlite)— y CI en cada PR.
 
 ## Arquitectura
 
-SPA local-first sin backend. La capa de datos es reactiva: cualquier escritura en IndexedDB re-renderiza las vistas afectadas.
+SPA local-first. La capa de datos es reactiva: cualquier escritura en IndexedDB re-renderiza las vistas afectadas. El único servidor es opcional: una función de Vercel que lleva los cambios entre el teléfono y la computadora.
 
 ```
+api/           La función de Vercel que sincroniza la granja: guarda la última
+               versión de cada fila en Postgres (Neon) y devuelve lo que cambió
 src/
   db/          Esquema Dexie (lotes, registros, pesajes, gastos, ingresos,
                aplicaciones, entregas, deudas, abonos, las facturas leídas con
                una foto y la copia de antes de restaurar), borrar un ciclo,
-               armar el respaldo y leer y guardar una factura
+               armar el respaldo, leer y guardar una factura, y la bandeja de
+               salida y el motor que sincronizan con el servidor
   lib/         Lógica de dominio: métricas, curva Cobb 500, plan de alimento,
                muestreo estadístico, equipo y galpones, alertas, calor, retiro,
                primera semana, proyección de venta, precios y punto óptimo,
@@ -71,13 +78,16 @@ src/
                facturas con la API de Claude y las reglas fiscales dominicanas
                (NCF, RNC, el QR de la DGII)
   components/  UI reutilizable: las hojas para anotar (hojas/), cards,
-               gráficos, comparación
+               gráficos, comparación, la barra lateral y las teclas de la
+               computadora
   screens/     Inicio, Ciclos, Detalle con sus pestañas (ciclo/) y sus fichas,
-               Nuevo ciclo, Reportes, Te deben, Deudas, Ajustes, Imprimir
+               Nuevo ciclo, Tablas, Reportes, Te deben, Deudas, Ajustes, Imprimir
 e2e/           Pruebas de pantalla con Playwright
 ```
 
 **Flujo de datos:** `IndexedDB (Dexie)` → `useLiveQuery` → `métricas puras` → `UI (React)`.
+
+**Sincronización:** `escritura` → `cambios` (en la misma transacción) → `/api/sync` → `Postgres (Neon)` → `el otro aparato`.
 
 **Carga:** Inicio y Ciclos van en el paquete de entrada; las demás pantallas se bajan al abrirse y las librerías van aparte, para que una actualización de la app no las vuelva a bajar. La librería de la API de Claude y la que busca el código QR van en un paquete aparte que se carga solo al leer una factura: no pesan al abrir la app. Con la app instalada todo queda guardado en el teléfono.
 
@@ -90,6 +100,7 @@ e2e/           Pruebas de pantalla con Playwright
 | Offline / PWA | vite-plugin-pwa (Workbox), letras incluidas en la app (Fontsource) |
 | Lenguaje / build | TypeScript, Vite |
 | Leer facturas | API de Claude (`@anthropic-ai/sdk`) con la respuesta en JSON con esquema, jsQR para el código QR de la DGII |
+| Sincronización | Función de Vercel (`api/sync.ts`), Postgres en Neon (`@neondatabase/serverless`); en las pruebas, PGlite |
 | Reporte | Canvas 2D nativo + Web Share API, `.xlsx` propio, hoja para imprimir |
 | Calidad | Vitest, Playwright (pruebas de pantalla), oxlint, GitHub Actions en cada PR |
 | Despliegue | Vercel |
@@ -108,6 +119,8 @@ npm run build     # tipos y build de producción en dist/
 
 Cada PR corre lo mismo en GitHub Actions: lint, pruebas, build y las pruebas de pantalla.
 
+Para sincronizar el teléfono y la computadora, el proyecto de Vercel necesita su base de datos: en Vercel, **Storage → Neon**, conectada al proyecto, deja `DATABASE_URL` puesta, y las tablas se crean solas con el primer envío. Sin ella la app funciona igual; solo Ajustes dice que el servidor todavía no tiene su base.
+
 ## Instalar en el teléfono
 
 1. Abre la URL en Safari (iPhone) o Chrome (Android).
@@ -115,6 +128,8 @@ Cada PR corre lo mismo en GitHub Actions: lint, pruebas, build y las pruebas de 
 3. Se abre desde su ícono, a pantalla completa y sin conexión.
 
 En el iPhone conviene instalarla: Safari puede borrar los datos de una página que no se abre en siete días, y la app instalada guarda los suyos aparte. Como empieza vacía, quien ya tenía datos en Safari hace un respaldo allí y lo restaura en la app.
+
+**En la computadora:** ábrela en Chrome o Edge, que la instalan con el ícono de la barra de direcciones. Para que tenga lo del teléfono: en el teléfono, **Ajustes → Teléfono y computadora → Crear el código de la granja**; en la computadora, **Tengo un código**, o abre el enlace que te mandaste.
 
 ## Licencia
 

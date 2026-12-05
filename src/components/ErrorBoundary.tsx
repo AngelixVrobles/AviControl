@@ -31,7 +31,7 @@ export function PantallaError({ detalle }: { detalle?: string }) {
         La app se quedó trabada
       </h1>
       <p className="mt-2 text-base leading-relaxed text-ink-soft">
-        Tus datos no se tocaron: siguen guardados en este teléfono. Guarda el respaldo por si acaso
+        Tus datos no se tocaron: siguen guardados aquí. Guarda el respaldo por si acaso
         y vuelve a abrir.
       </p>
 

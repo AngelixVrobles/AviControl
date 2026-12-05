@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { clsx } from 'clsx'
 import { Link, useNavigate } from 'react-router-dom'
 import { AlertaChip } from '../components/AlertaChip'
 import { porGravedad } from '../lib/alerts'
@@ -26,6 +27,8 @@ import { ERROR_DE_CUENTA } from '../lib/claude'
 import { seLeeSola } from '../db/factura'
 import { ConectarEstaComputadora } from '../components/Granja'
 import { useConexion } from '../components/useSincronia'
+import { usePantallaAncha } from '../components/usePantalla'
+import { esteAparato } from '../lib/aparato'
 
 export function Dashboard() {
   const activos = useResumen('activo')
@@ -33,6 +36,7 @@ export function Dashboard() {
   const compartidos = useResumen('activo', { compartidos: 'solo' })
   const settings = useSettings()
   const conexion = useConexion()
+  const ancha = usePantallaAncha()
   const [novedadesVistas, setNovedadesVistas] = useState(leerNovedadesVistas)
   const sinDatos = activos != null && cerrados === 0 && activos.length === 0
 
@@ -68,14 +72,36 @@ export function Dashboard() {
     tocaRecordarRespaldo(settings.ultimoRespaldo, activos.length + cerrados > 0) &&
     !(conexion?.ultima && Date.now() - conexion.ultima < 7 * 86_400_000)
 
+  const ciclosEnCurso = (
+    <>
+      <Seccion
+        className="mt-8"
+        etiqueta="Ciclos en curso"
+        accion={
+          <Link to="/lotes" className="-mx-2 -my-3 px-2 py-3 text-sm font-medium text-forest-600">
+            Ver todos
+          </Link>
+        }
+      />
+      <div className="mt-3 space-y-3 2xl:grid 2xl:grid-cols-2 2xl:gap-3 2xl:space-y-0">
+        {activos.map((d, i) => (
+          <div key={d.lote.id} className="animate-rise" style={{ animationDelay: `${i * 60}ms` }}>
+            <LoteCard data={d} />
+          </div>
+        ))}
+      </div>
+    </>
+  )
+
   return (
-    <div className="animate-rise">
+    // Sin ciclos en curso no hay columnas que llenar: en la computadora, al centro.
+    <div className={clsx('animate-rise', activos.length === 0 && 'lg:mx-auto lg:max-w-2xl')}>
       <header className="flex items-center justify-between gap-4 pt-3">
         <div className="min-w-0">
           <p className="text-sm text-ink-soft">{settings.granja}</p>
           <h1 className="font-display text-xl font-semibold leading-tight">{hoy}</h1>
         </div>
-        <LogoAviControl size={40} tile className="shrink-0 rounded-[9px] shadow-card" />
+        <LogoAviControl size={40} tile className="shrink-0 rounded-[9px] shadow-card lg:hidden" />
       </header>
 
       {activos.length === 0 ? (
@@ -109,6 +135,25 @@ export function Dashboard() {
           <TeDeben />
           {recordar && <RecordarRespaldo ultimo={settings.ultimoRespaldo} />}
         </div>
+      ) : ancha ? (
+        // La computadora: lo del día y los ciclos a la izquierda; el dinero y
+        // los avisos a la derecha, sin bajar a buscarlos.
+        <div className="grid grid-cols-[minmax(0,1fr)_22rem] items-start gap-10 xl:grid-cols-[minmax(0,1fr)_25rem]">
+          <div className="min-w-0">
+            <RegistroDeHoy activos={activos} />
+            <Alertas activos={activos} />
+            <FacturasEnEspera />
+            {novedades}
+            {ciclosEnCurso}
+            <Compartidos lista={compartidos} />
+          </div>
+          <aside className="min-w-0" aria-label="Dinero y avisos">
+            <BloqueFinanciero activos={activos} precioMercado={settings.precioMercadoLb} arriba />
+            <TeDeben />
+            {recordar && <RecordarRespaldo ultimo={settings.ultimoRespaldo} />}
+            <AvisoInstalar hayDatos />
+          </aside>
+        </div>
       ) : (
         <>
           <RegistroDeHoy activos={activos} />
@@ -126,22 +171,7 @@ export function Dashboard() {
 
           <AvisoInstalar hayDatos />
 
-          <Seccion
-            className="mt-8"
-            etiqueta="Ciclos en curso"
-            accion={
-              <Link to="/lotes" className="-mx-2 -my-3 px-2 py-3 text-sm font-medium text-forest-600">
-                Ver todos
-              </Link>
-            }
-          />
-          <div className="mt-3 space-y-3">
-            {activos.map((d, i) => (
-              <div key={d.lote.id} className="animate-rise" style={{ animationDelay: `${i * 60}ms` }}>
-                <LoteCard data={d} />
-              </div>
-            ))}
-          </div>
+          {ciclosEnCurso}
 
           <BloqueFinanciero activos={activos} precioMercado={settings.precioMercadoLb} />
 
@@ -274,7 +304,7 @@ function RecordarRespaldo({ ultimo }: { ultimo: string | null }) {
         {dias == null ? 'Nunca has respaldado tus datos' : `Hace ${num(dias)} días del último respaldo`}
       </h2>
       <p className="mt-1 text-sm leading-relaxed text-amber-text">
-        Viven solo en este teléfono. Guarda el respaldo fuera de él: WhatsApp, el correo o Drive.
+        Viven solo en {esteAparato()}. Guarda el respaldo fuera: WhatsApp, el correo o Drive.
       </p>
       <div className="mt-3 flex items-center gap-3">
         <button
@@ -406,9 +436,12 @@ function RegistroDeHoy({ activos: todos }: { activos: LoteConMetrics[] }) {
 function BloqueFinanciero({
   activos,
   precioMercado,
+  arriba,
 }: {
   activos: LoteConMetrics[]
   precioMercado?: number
+  /** Arriba de la columna de la derecha, a la altura del registro de hoy. */
+  arriba?: boolean
 }) {
   // El número grande es a cómo hay que vender para no perder, con lo que costará
   // el ciclo entero y las libras que saldrán. Antes era el costo por libra de
@@ -447,7 +480,7 @@ function BloqueFinanciero({
     minimoPie != null && minimoPie > 0 && precioMercado ? ((precioMercado - minimoPie) / minimoPie) * 100 : undefined
 
   return (
-    <section className="mt-8 overflow-hidden rounded-xl2 bg-forest-700 p-5 text-paper-raised">
+    <section className={clsx('overflow-hidden rounded-xl2 bg-forest-700 p-5 text-paper-raised', arriba ? 'mt-6' : 'mt-8')}>
       <div className="text-sm font-medium text-forest-200">
         {modo.arreglado ? 'Precio mínimo por libra arreglada' : 'Precio mínimo para no perder'}
         {activos.length > 1 &&

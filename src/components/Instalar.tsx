@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from 'react'
 import { avisoCallado, callarAviso, comoInstalar, instalar, suscribirInstalacion } from '../lib/instalar'
+import { enComputadora } from '../lib/aparato'
 
 // El aviso para instalar la app. En el iPhone es lo que cuida los datos: Safari
 // los borra si pasan siete días sin abrirla. Quien ya tiene datos lo sabe antes
@@ -10,7 +11,9 @@ export function AvisoInstalar({ hayDatos }: { hayDatos: boolean }) {
   if (!como || callado) return null
   return (
     <section className="mt-6 rounded-xl2 border border-forest-200 bg-forest-50 p-4">
-      <h2 className="font-display text-base font-semibold text-forest-700">Instala la app en tu teléfono</h2>
+      <h2 className="font-display text-base font-semibold text-forest-700">
+        {enComputadora() ? 'Instala la app en la computadora' : 'Instala la app en tu teléfono'}
+      </h2>
       <p className="mt-1 text-sm leading-relaxed text-forest-700">
         {como === 'ios'
           ? 'Toca Compartir y después «Añadir a pantalla de inicio». En Safari, si pasas una semana sin abrirla, el iPhone puede borrar tus datos; instalada no.'

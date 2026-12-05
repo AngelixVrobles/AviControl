@@ -3,11 +3,12 @@
 // forma de enterarse. En Ajustes se puede volver a ver.
 
 export const NOVEDADES = {
-  version: '1.19',
+  version: '1.20',
   cosas: [
-    'Las facturas se leen con una foto: al anotar un gasto, «Leer la factura con una foto». Saca el alimento con su tipo y sus quintales y lo pone en el ciclo que lo está dando —el pre-inicio en el que acaba de recibir los pollitos, el crecimiento en el que va por el día 25—; lo demás va por categoría. Lo revisas y lo cambias antes de guardar.',
-    'Al leerla avisa si esa factura ya se anotó, si el quintal subió o bajó desde la última compra y si el NCF o el RNC no cuadran. El ITBIS y el descuento se reparten y el flete va aparte, para que lo anotado sume lo que pagaste.',
-    'Sin señal, la foto espera y se lee sola cuando vuelve; si cierras la hoja, la factura te espera en Inicio. Se lee con tu clave de la API de Claude —la misma de tu app de Facturas—, que se pone en Ajustes, en «Leer facturas».',
+    'El teléfono y la computadora llevan la misma granja: en el teléfono, Ajustes, «Teléfono y computadora», toca «Crear el código de la granja»; en la computadora, «Tengo un código». Lo que anotes en uno sale en el otro, y sin señal se guarda y se manda cuando vuelve. La clave para leer facturas se pone en cada uno.',
+    'En la computadora la app se acomoda a la pantalla: las secciones a la izquierda, Inicio y Reportes en columnas, y las hojas se abren como una ventana en el medio.',
+    'Tablas, para revisar: los días, los gastos y las ventas de un ciclo —o de todos— en renglones, con los totales abajo. Se ordenan por cualquier columna, un clic en un renglón lo corrige y el ciclo se baja en Excel.',
+    'Con el teclado: R anota el día, P un pesaje, G un gasto, V una venta y N un ciclo nuevo; del 1 al 7, cada sección. En una ventana, Enter guarda y Esc la cierra. Con ? las ves todas.',
   ],
 }
 

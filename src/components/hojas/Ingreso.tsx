@@ -707,7 +707,7 @@ export function IngresoSheet({
         {cierraConEsta && cuadreAlCerrar && (cuadraOtras || nAves !== metrics.avesVivas) && (
           <AvisoCuadre lote={lote} metrics={metrics} pesoAveLb={cuadreAlCerrar.pesoAveLb} fecha={fecha} />
         )}
-        <Button
+        <Button data-guardar
           block
           disabled={
             !(nAves > 0) ||

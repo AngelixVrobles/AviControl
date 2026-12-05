@@ -49,11 +49,9 @@ export function ToastHost() {
   return createPortal(
     <div
       aria-hidden={saliendo || undefined}
-      className="animate-aviso pointer-events-none fixed inset-x-0 z-[60] flex justify-center px-5 transition-[opacity,transform] duration-200"
-      style={{
-        bottom: 'calc(6rem + env(safe-area-inset-bottom))',
-        ...(saliendo ? { opacity: 0, transform: 'translateY(12px)' } : {}),
-      }}
+      // En la computadora no hay barra abajo: va al pie, en el centro de la pantalla sin la barra lateral.
+      className="animate-aviso pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[60] flex justify-center px-5 transition-[opacity,transform] duration-200 lg:bottom-6 lg:left-60 xl:left-64"
+      style={saliendo ? { opacity: 0, transform: 'translateY(12px)' } : undefined}
     >
       <div
         role="status"

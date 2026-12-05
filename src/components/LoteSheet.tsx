@@ -458,7 +458,7 @@ function FormLote({
       </Field>
 
       <div className="space-y-2 pt-1">
-        <Button
+        <Button data-guardar
           block
           disabled={!valido || ocupado}
           motivo={

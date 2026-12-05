@@ -36,7 +36,7 @@ export function useAbrirCiclo() {
     const lotes = await db.lotes.toArray()
     const origen = claveOrigen(ciclo.lote)
     if (lotes.some((l) => !l.compartido && `${l.creado}:${l.id}` === origen)) {
-      toast('Ese ciclo es tuyo: ya está en este teléfono.')
+      toast('Ese ciclo es tuyo: ya está aquí.')
       return
     }
     const previa = lotes.find((l) => l.compartido?.origen === origen)

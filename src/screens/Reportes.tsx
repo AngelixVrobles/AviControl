@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { clsx } from 'clsx'
 import type { LoteConMetrics } from '../lib/hooks'
@@ -43,7 +44,7 @@ export function Reportes() {
       <h1 className="font-display text-2xl font-semibold">Reportes</h1>
 
       <Pestanas
-        className="mt-4"
+        className="mt-4 lg:max-w-md"
         etiqueta="Qué ciclos ver"
         valor={seg}
         onCambio={setSeg}
@@ -56,20 +57,62 @@ export function Reportes() {
       <p className="mt-3 text-sm text-ink-soft">{alcance(lista, seg)}</p>
 
       {lista.length === 0 ? (
-        <VacioReportes seg={seg} activos={activos} />
+        <div className="lg:max-w-2xl">
+          <VacioReportes seg={seg} activos={activos} />
+        </div>
       ) : (
         <>
-          {seg === 'activo' ? <TotalesEnCurso lista={lista} /> : <Totales lista={lista} />}
-          {lista.length === 1 && <FichaDelCiclo r={lista[0]} enCurso={seg === 'activo'} />}
-          <VasMejorando lista={lista} />
+          {/* En la computadora, lado a lado lo que en el teléfono va uno debajo
+              del otro; la comparación de ciclos, a lo ancho, que crece con cada uno. */}
+          <LadoALado
+            primero={seg === 'activo' ? <TotalesEnCurso lista={lista} /> : <Totales lista={lista} />}
+            // Con un solo ciclo no hay contra qué comparar: a un lado va su ficha.
+            segundo={
+              lista.length === 1 ? (
+                <FichaDelCiclo r={lista[0]} enCurso={seg === 'activo'} />
+              ) : (
+                <VasMejorando lista={lista} />
+              )
+            }
+            alinear
+            soloAngosto
+          />
           <ComparacionLotes resumen={lista} />
-          {seg === 'cerrado' && <PorIncubadora lista={lista} />}
-          {seg === 'cerrado' && <PorGalpon lista={lista} />}
+          {seg === 'cerrado' && <LadoALado primero={<PorIncubadora lista={lista} />} segundo={<PorGalpon lista={lista} />} />}
         </>
       )}
 
-      <PorCobrar />
-      <DeudasDeLaEmpresa />
+      <LadoALado primero={<PorCobrar />} segundo={<DeudasDeLaEmpresa />} soloAngosto />
+    </div>
+  )
+}
+
+// Dos partes, una al lado de la otra en la computadora; si una no tiene nada,
+// la otra toma todo el ancho, o con `soloAngosto` media pantalla: una lista de
+// cifras a todo lo ancho dejaba el nombre a un palmo del número. En el
+// teléfono, una debajo de la otra.
+function LadoALado({
+  primero,
+  segundo,
+  alinear,
+  soloAngosto,
+}: {
+  primero: ReactNode
+  segundo: ReactNode
+  alinear?: boolean
+  soloAngosto?: boolean
+}) {
+  return (
+    <div
+      className={clsx(
+        'lg:flex lg:items-start lg:gap-12',
+        soloAngosto &&
+          'lg:[&:has(>:first-child:empty)>:last-child]:max-w-2xl lg:[&:has(>:last-child:empty)>:first-child]:max-w-2xl',
+      )}
+    >
+      <div className="min-w-0 flex-1 empty:hidden">{primero}</div>
+      {/* La gráfica arranca a la altura de los totales, sin el aire de una sección nueva. */}
+      <div className={clsx('min-w-0 flex-1 empty:hidden', alinear && 'lg:[&>:first-child]:mt-4')}>{segundo}</div>
     </div>
   )
 }

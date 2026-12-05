@@ -69,6 +69,8 @@ const router = createBrowserRouter([
         lazy: pantalla(() => import('./screens/fichas'), (m) => m.Ficha),
       },
       { path: '/reportes', lazy: pantalla(() => import('./screens/Reportes'), (m) => m.Reportes) },
+      // Las tablas son de la computadora: en el teléfono no caben.
+      { path: '/tablas', lazy: pantalla(() => import('./screens/Tablas'), (m) => m.Tablas) },
       { path: '/deudas', lazy: pantalla(() => import('./screens/Deudas'), (m) => m.Deudas) },
       { path: '/cobros', lazy: pantalla(() => import('./screens/Cobros'), (m) => m.Cobros) },
       { path: '/ajustes', lazy: pantalla(() => import('./screens/Ajustes'), (m) => m.Ajustes) },

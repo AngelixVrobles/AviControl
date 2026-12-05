@@ -106,7 +106,7 @@ export function DiaVentaSheet({
           </div>
           <Interruptor activo={paraTodos} />
         </button>
-        <Button
+        <Button data-guardar
           block
           disabled={ocupado || !!error || (fijo && !(n > 0))}
           motivo={fijo && !(n > 0) ? 'Falta el día.' : undefined}

@@ -6,6 +6,7 @@ import { descargaSegura, entregarArchivo, type ComoSeGuardo } from '../lib/archi
 import { nombreRespaldo } from '../lib/respaldo'
 import { saveSettings } from '../lib/settings'
 import { toast } from './confirm'
+import { enComputadora } from '../lib/aparato'
 
 // El respaldo se arma antes del toque y se mantiene al día con la base: Safari
 // solo deja abrir el menú de compartir justo después de tocar, y leer todas las
@@ -37,7 +38,9 @@ export function useRespaldo() {
     toast(
       como === 'compartido'
         ? 'Respaldo guardado.'
-        : 'Respaldo descargado. Pásalo fuera del teléfono: WhatsApp, el correo o Drive.',
+        : enComputadora()
+          ? 'Respaldo descargado: está en la carpeta de descargas.'
+          : 'Respaldo descargado. Pásalo fuera del teléfono: WhatsApp, el correo o Drive.',
     )
   }
 

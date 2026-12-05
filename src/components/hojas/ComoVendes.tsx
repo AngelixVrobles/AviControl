@@ -227,7 +227,7 @@ export function ComoVendesSheet({
           </div>
         )}
 
-        <Button block disabled={!!errorRinde || ocupado} onClick={enviar(guardar)}>
+        <Button data-guardar block disabled={!!errorRinde || ocupado} onClick={enviar(guardar)}>
           Guardar
         </Button>
       </div>

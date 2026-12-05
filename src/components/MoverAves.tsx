@@ -279,7 +279,7 @@ export function MoverAvesSheet({
           </p>
         )}
 
-        <Button block disabled={!!motivo || ocupado} motivo={motivo} onClick={enviar(guardar)}>
+        <Button data-guardar block disabled={!!motivo || ocupado} motivo={motivo} onClick={enviar(guardar)}>
           {corrigiendo ? 'Guardar cambios' : n > 0 ? `Pasar ${num(n)} ${plural(n, 'ave', 'aves')}` : 'Pasar las aves'}
         </Button>
         {corrigiendo && <DangerButton onClick={eliminar}>Borrar el movimiento</DangerButton>}

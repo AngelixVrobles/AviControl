@@ -158,7 +158,7 @@ export function PorVenirSheet({
           </Select>
         </Field>
 
-        <Button block disabled={!!motivo || ocupado} motivo={motivo} onClick={enviar(guardar)}>
+        <Button data-guardar block disabled={!!motivo || ocupado} motivo={motivo} onClick={enviar(guardar)}>
           {editar ? 'Guardar cambios' : 'Agregar'}
         </Button>
         {editar && (

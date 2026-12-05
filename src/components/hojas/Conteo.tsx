@@ -134,7 +134,7 @@ export function ConteoSheet({
           </div>
         )}
 
-        <Button
+        <Button data-guardar
           block
           className="h-14"
           disabled={!valido || !!errorFecha || ocupado}
