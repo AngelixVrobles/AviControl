@@ -76,6 +76,19 @@ describe('las fechas', () => {
     expect(dmyAIso(undefined)).toBe('')
   })
 
+  it('con el mes en letras, en español o en inglés', () => {
+    // Hay sistemas que la imprimen así, con la hora pegada.
+    expect(dmyAIso('30-Nov-2026 11:26 am')).toBe('2026-11-30')
+    expect(dmyAIso('05-Dec-2026')).toBe('2026-12-05')
+    expect(dmyAIso('30/nov./2026')).toBe('2026-11-30')
+    expect(dmyAIso('1 ene 2027')).toBe('2027-01-01')
+    expect(dmyAIso('30 de noviembre de 2026')).toBe('2026-11-30')
+    expect(dmyAIso('7 de Agosto, 2026')).toBe('2026-08-07')
+    expect(dmyAIso('15 setiembre 2026')).toBe('2026-09-15')
+    expect(dmyAIso('30-Foo-2026')).toBe('')
+    expect(dmyAIso('Nov-2026')).toBe('')
+  })
+
   it('solo una fecha que existe', () => {
     expect(esFechaIso('2026-03-05')).toBe(true)
     expect(esFechaIso('2028-02-29')).toBe(true)
@@ -98,6 +111,20 @@ describe('el código QR de la factura electrónica', () => {
       encf: 'E310000000012',
       fecha: '2026-03-05',
       monto: 47031,
+    })
+  })
+
+  it('el de una factura de consumo: sin comprador ni fecha', () => {
+    // La e-CF de consumo de menos de 250 mil se consulta en ConsultaTimbreFC.
+    const fc =
+      'https://fc.dgii.gov.do/eCF/ConsultaTimbreFC?RncEmisor=131234569&ENCF=E320000015238&MontoTotal=9332.00&CodigoSeguridad=AB12CD'
+    expect(leerQrDgii(fc)).toEqual({
+      url: fc,
+      rncEmisor: '131234569',
+      rncComprador: '',
+      encf: 'E320000015238',
+      fecha: '',
+      monto: 9332,
     })
   })
 
