@@ -15,11 +15,13 @@ import { pesoObjetivoDe } from '../../lib/lote'
 import { proyectarVenta } from '../../lib/proyeccion'
 import { db } from '../../db/schema'
 import { Banda, Seccion } from '../../components/ui'
-import { ConteoSheet, GastoSheet, RegistroSheet } from '../../components/sheets'
+import { ConteoSheet, GastoSheet, RegistroSheet, WhatsAppSheet } from '../../components/sheets'
 import { TraspasoAlimentoSheet } from '../../components/Traspaso'
 import { Button } from '../../components/ui'
 import { GraficaLineas } from '../../components/chart'
 import { Vacio } from './Vacio'
+import { comprarParaPedido, comprarSinPesaje, mensajePedido } from '../../lib/whatsapp'
+import { claveNombre } from '../../lib/rd'
 
 export function FichaAlimento({
   lote,
@@ -42,6 +44,7 @@ export function FichaAlimento({
   // esta ficha en vez de al ciclo.
   const [anotando, setAnotando] = useState(false)
   const [pasando, setPasando] = useState(false)
+  const [pidiendo, setPidiendo] = useState(false)
   // Lo que sobró al cerrar puede pasar a un ciclo en curso, con su costo.
   const enCurso = useLotes('activo')
   const destinos = (enCurso ?? []).filter((l) => l.id !== lote.id)
@@ -69,6 +72,17 @@ export function FichaAlimento({
     ? proyectarVenta(lote, registros, gastos, metrics, pesoObjetivoDe(lote))
     : null
   const sinAlimento = metrics.alimentoTotalLb === 0
+  // El pedido va a quien se le compró la última vez, si se sabe por la
+  // factura; si no, al suplidor de siempre: el último número que se usó.
+  const proveedor = compras.find((g) => g.factura?.proveedor?.trim())?.factura?.proveedor?.trim()
+  // Lo que falta pedir hasta la venta: lo de la proyección, y sin pesajes lo
+  // del estándar. Sin saber lo que hay en el almacén no se sabe qué pedir.
+  const pedido =
+    !anota || !inv?.completo || proy?.listo
+      ? []
+      : proy
+        ? comprarParaPedido(proy, porTipo.actual)
+        : comprarSinPesaje(porTipo, metrics)
 
   if (sinAlimento && !compras.length && !activo)
     return <Vacio texto="En este ciclo no se anotó alimento." />
@@ -269,6 +283,11 @@ export function FichaAlimento({
                   )}
                 </p>
               )}
+              {pedido.length > 0 && (
+                <Button variant="soft" className="mt-3" onClick={() => setPidiendo(true)}>
+                  Pedir por WhatsApp
+                </Button>
+              )}
             </Banda>
           ) : (
             <Banda className="px-5 py-4 text-sm leading-relaxed text-ink-faint">
@@ -363,6 +382,16 @@ export function FichaAlimento({
             open={anotando}
             onClose={() => setAnotando(false)}
           />
+          {pedido.length > 0 && (
+            <WhatsAppSheet
+              open={pidiendo}
+              onClose={() => setPidiendo(false)}
+              titulo="Pedir alimento"
+              mensaje={mensajePedido({ comprar: pedido, para: inv?.fechaSeAcaba })}
+              etiquetaTel={proveedor ? `WhatsApp de ${proveedor}` : 'WhatsApp del suplidor'}
+              recordar={[...(proveedor ? [claveNombre(proveedor)] : []), '~alimento']}
+            />
+          )}
           {!activo && (
             <TraspasoAlimentoSheet
               lote={lote}

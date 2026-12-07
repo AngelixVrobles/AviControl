@@ -143,6 +143,11 @@ export function Input(props: ComponentProps<'input'>) {
   return <input {...props} className={clsx(inputBase, props.className)} />
 }
 
+// Para un texto de varias líneas, como un mensaje que se va a mandar.
+export function Textarea(props: ComponentProps<'textarea'>) {
+  return <textarea {...props} className={clsx(inputBase, 'resize-y leading-relaxed', props.className)} />
+}
+
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <span className="relative block">
