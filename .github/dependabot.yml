@@ -1,0 +1,29 @@
+# Cada lunes se revisan las librerías. Los arreglos y las versiones menores
+# llegan juntos en un solo PR; una versión mayor, que puede romper algo, en uno
+# aparte. El CI corre las pruebas en cada uno antes de unirlo.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Santo_Domingo
+    open-pull-requests-limit: 5
+    groups:
+      menores:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: deps
+
+  # Las acciones del CI (checkout, setup-node…), una vez al mes.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      acciones:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
