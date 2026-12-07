@@ -3,10 +3,12 @@ import { clsx } from 'clsx'
 import type { Ingreso } from '../db/schema'
 import { useLoteData, usePorCobrar } from '../lib/hooks'
 import { desdeHace, fecha, money, num, plural } from '../lib/format'
-import type { VentaPorCobrar } from '../lib/cobros'
+import type { CompradorQueDebe, VentaPorCobrar } from '../lib/cobros'
+import { mensajeCobro } from '../lib/whatsapp'
+import { claveNombre } from '../lib/rd'
 import { Banda, EmptyState, Seccion } from '../components/ui'
 import { IconBack, IconMoney } from '../components/icons'
-import { CobroSheet, IngresoSheet } from '../components/sheets'
+import { CobroSheet, IngresoSheet, WhatsAppSheet } from '../components/sheets'
 import { useVolver } from '../components/useVolver'
 
 // Lo que te deben de las ventas a crédito: por comprador, el que más debe
@@ -17,7 +19,10 @@ export function Cobros() {
   const resumen = usePorCobrar()
   // La venta queda elegida mientras la hoja se cierra, para que no se vacíe.
   const [venta, setVenta] = useState<VentaPorCobrar>()
-  const [hoja, setHoja] = useState<'cobro' | 'venta' | null>(null)
+  const [hoja, setHoja] = useState<'cobro' | 'venta' | 'whatsapp' | null>(null)
+  // El comprador al que se le escribe, por nombre: su cuenta se lee de la
+  // lista de ahora, que cambia si paga mientras tanto.
+  const [aQuien, setAQuien] = useState<string>()
 
   if (!resumen) return <div className="pt-10 text-center text-ink-faint">Cargando…</div>
 
@@ -26,6 +31,7 @@ export function Cobros() {
   // pagada, ya no está en la lista y se queda la de antes.
   const actual =
     resumen.compradores.flatMap((c) => c.ventas).find((v) => v.ingreso.id === venta?.ingreso.id) ?? venta
+  const comprador = resumen.compradores.find((c) => c.comprador === aQuien)
 
   return (
     <div className="animate-rise">
@@ -61,6 +67,18 @@ export function Cobros() {
               etiqueta={c.comprador}
               titulo={money(c.total)}
               nota={`Te debe ${desdeHace(c.masVieja)}.`}
+              accion={
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAQuien(c.comprador)
+                    setHoja('whatsapp')
+                  }}
+                  className="-mx-2 -my-3 shrink-0 px-2 py-3 text-sm font-semibold text-forest-600"
+                >
+                  Cobrar por WhatsApp
+                </button>
+              }
             />
             <Banda className="divide-y divide-line">
               {c.ventas.map((v) => (
@@ -105,6 +123,7 @@ export function Cobros() {
           actual?.ingreso.tipo === 'aves' && actual.lote ? () => setHoja('venta') : undefined
         }
       />
+      {comprador && <CobrarPorWhatsApp comprador={comprador} open={hoja === 'whatsapp'} onClose={() => setHoja(null)} />}
       <CorregirVenta
         venta={actual?.ingreso}
         open={hoja === 'venta'}
@@ -112,6 +131,30 @@ export function Cobros() {
         onCobrar={() => setHoja('cobro')}
       />
     </div>
+  )
+}
+
+// La cuenta del comprador, escrita para mandársela. Su número se recuerda por
+// su nombre; uno sin nombre no tiene dónde guardarse.
+function CobrarPorWhatsApp({
+  comprador: c,
+  open,
+  onClose,
+}: {
+  comprador: CompradorQueDebe
+  open: boolean
+  onClose: () => void
+}) {
+  const sinNombre = c.comprador === 'Sin nombre'
+  return (
+    <WhatsAppSheet
+      open={open}
+      onClose={onClose}
+      titulo={sinNombre ? 'Cobrar por WhatsApp' : `Cobrarle a ${c.comprador}`}
+      mensaje={mensajeCobro(c)}
+      etiquetaTel={sinNombre ? 'WhatsApp del comprador' : `WhatsApp de ${c.comprador}`}
+      recordar={sinNombre ? [] : [claveNombre(c.comprador)]}
+    />
   )
 }
 

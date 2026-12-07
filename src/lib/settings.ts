@@ -60,6 +60,11 @@ export interface Settings {
    * este ciclo todavía no compra: el engorde no cuesta lo que el pre-inicio.
    */
   preciosAlimento: Partial<Record<FaseId, number>>
+  /**
+   * El WhatsApp de cada comprador y suplidor, por su nombre sin acentos ni
+   * mayúsculas: se escribe una vez y el próximo mensaje ya sabe a quién va.
+   */
+  telefonos: Record<string, string>
 }
 
 const defaults: Settings = {
@@ -80,6 +85,7 @@ const defaults: Settings = {
   planSanitario: PLAN_SANITARIO_DEFAULT,
   ultimoRespaldo: null,
   preciosAlimento: {},
+  telefonos: {},
 }
 
 // Rellena con defaults sin pisar lo que ya hay: un respaldo v1 no trae los
@@ -106,6 +112,7 @@ function completar(guardado: Record<string, unknown>): Settings {
       : defaults.planSanitario,
     galpones: leerGalpones(guardado),
     preciosAlimento: leerPrecios(guardado.preciosAlimento),
+    telefonos: leerTelefonos(guardado.telefonos),
     galponesQuitados: Array.isArray(guardado.galponesQuitados)
       ? (guardado.galponesQuitados as Galpon[]).filter(
           (g) => g && typeof g.id === 'string' && typeof g.nombre === 'string',
@@ -122,6 +129,15 @@ function leerPrecios(v: unknown): Partial<Record<FaseId, number>> {
     const p = (v as Record<string, unknown>)[f]
     if (typeof p === 'number' && Number.isFinite(p) && p > 0) out[f] = p
   }
+  return out
+}
+
+// Solo números escritos, cada uno con el nombre de quien es.
+function leerTelefonos(v: unknown): Record<string, string> {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {}
+  const out: Record<string, string> = {}
+  for (const [quien, tel] of Object.entries(v as Record<string, unknown>))
+    if (quien && typeof tel === 'string' && tel.trim()) out[quien] = tel.trim()
   return out
 }
 

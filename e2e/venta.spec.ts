@@ -19,7 +19,7 @@ test('una venta a crédito sale del peso por el precio, y se cobra en Te deben',
   await page.goto('/cobros')
   await expect(page.getByRole('main')).toContainText('Don Pedro')
   await expect(page.getByRole('main')).toContainText('20,250')
-  await page.getByRole('button', { name: /Cobrar/ }).first().click()
+  await page.getByRole('button', { name: /Cobrar →/ }).first().click()
   const cobro = page.getByRole('dialog')
   await cobro.getByRole('button', { name: /Todo lo que falta/ }).click()
   await cobro.getByRole('button', { name: /^Guardar/ }).click()

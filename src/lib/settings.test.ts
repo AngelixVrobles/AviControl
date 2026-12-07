@@ -41,4 +41,14 @@ describe('ajustes', () => {
     expect(s.pesoObjetivoLb).toBe(6.2)
     expect(s.precioMercadoLb).toBeUndefined()
   })
+
+  it('los teléfonos guardados se leen limpios y lo que no es un número escrito se ignora', () => {
+    almacen.set(
+      'avicontrol.settings',
+      JSON.stringify({ telefonos: { juan: ' 809 555 1234 ', pedro: 8095551234, '': '809', maria: '' } }),
+    )
+    expect(getSettings().telefonos).toEqual({ juan: '809 555 1234' })
+    almacen.set('avicontrol.settings', JSON.stringify({ telefonos: ['809'] }))
+    expect(getSettings().telefonos).toEqual({})
+  })
 })
