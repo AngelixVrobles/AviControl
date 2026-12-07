@@ -65,6 +65,8 @@ export interface Settings {
    * mayúsculas: se escribe una vez y el próximo mensaje ya sabe a quién va.
    */
   telefonos: Record<string, string>
+  /** Los gastos fijos del mes a los que se dijo que no, «energia:luz@2026-12»: ese mes no vuelven. */
+  gastosOmitidos: string[]
 }
 
 const defaults: Settings = {
@@ -86,6 +88,7 @@ const defaults: Settings = {
   ultimoRespaldo: null,
   preciosAlimento: {},
   telefonos: {},
+  gastosOmitidos: [],
 }
 
 // Rellena con defaults sin pisar lo que ya hay: un respaldo v1 no trae los
@@ -113,6 +116,9 @@ function completar(guardado: Record<string, unknown>): Settings {
     galpones: leerGalpones(guardado),
     preciosAlimento: leerPrecios(guardado.preciosAlimento),
     telefonos: leerTelefonos(guardado.telefonos),
+    gastosOmitidos: Array.isArray(guardado.gastosOmitidos)
+      ? (guardado.gastosOmitidos as unknown[]).filter((x): x is string => typeof x === 'string')
+      : [],
     galponesQuitados: Array.isArray(guardado.galponesQuitados)
       ? (guardado.galponesQuitados as Galpon[]).filter(
           (g) => g && typeof g.id === 'string' && typeof g.nombre === 'string',
