@@ -54,6 +54,7 @@ import {
   RegistroSheet,
 } from "../components/sheets";
 import { CerrarSinAves, FaseActual, GuiaDelDia } from "./ciclo/Hoy";
+import { GastosDelArranque } from "../components/GastosRepetidos";
 import { Desvio, Diagnostico, GridCrecimiento, Muestreo } from "./ciclo/Crecimiento";
 import { ComoSalio, CorregirCierre, PrecioMinimo, PuntoOptimo, VentasPorPrecio } from "./ciclo/Dinero";
 import { Sociedad } from "./ciclo/Sociedad";
@@ -442,6 +443,7 @@ export function LoteDetail() {
             metrics={metrics}
             unidad={settings.unidadAlimento}
           />
+          {!soloVer && <GastosDelArranque lote={lote} gastos={gastos} dia={metrics.dias} />}
           {/* La primera semana se mira de cerca: lo que pasa ahí viene del
               pollito y del recibo, y todavía se le puede reclamar a la incubadora. */}
           {lote.estado === "activo" && metrics.dias <= 10 && (

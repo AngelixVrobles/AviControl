@@ -16,6 +16,7 @@ import { useCuentaCerrados, useModoVenta, usePorCobrar, useResumen, useSettings 
 import { valorHoy } from '../lib/venta'
 import { diasSinRespaldo, tocaRecordarRespaldo } from '../lib/respaldo'
 import { useRespaldo } from '../components/useRespaldo'
+import { GastosDelMes } from '../components/GastosRepetidos'
 import { ListaNovedades } from '../components/Novedades'
 import { AvisoInstalar } from '../components/Instalar'
 import { leerNovedadesVistas, marcarNovedadesVistas, NOVEDADES, tocaNovedades } from '../lib/novedades'
@@ -143,6 +144,7 @@ export function Dashboard() {
             <RegistroDeHoy activos={activos} />
             <Alertas activos={activos} />
             <FacturasEnEspera />
+            <GastosDelMes />
             {novedades}
             {ciclosEnCurso}
             <Compartidos lista={compartidos} />
@@ -161,6 +163,8 @@ export function Dashboard() {
           <Alertas activos={activos} />
 
           <FacturasEnEspera />
+
+          <GastosDelMes />
 
           {/* Lo nuevo va después del día: arriba, a 320 px tapaba el registro de hoy. */}
           {novedades}

@@ -101,6 +101,9 @@ export interface Lote {
   // Un ciclo que mandó un socio desde su teléfono: se mira, no se toca, y no
   // entra en las cuentas de esta granja. Se pone al día cuando lo manda otra vez.
   compartido?: { de: string; exportado: string; origen: string }
+  // Ya se vio la propuesta de los gastos del arranque, los del ciclo anterior:
+  // se anotaron o se dijo que no, y no se vuelve a proponer.
+  gastosDelArranqueVistos?: boolean
   notas?: string
   creado: number
 }
