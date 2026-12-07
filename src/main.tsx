@@ -7,6 +7,7 @@ import { Shell } from './components/Shell'
 import { Dashboard } from './screens/Dashboard'
 import { Lotes } from './screens/Lotes'
 import { iniciarActualizaciones } from './lib/actualizacion'
+import { hayHojaAbierta } from './components/hojasAbiertas'
 import { iniciarInstalacion } from './lib/instalar'
 import { aprenderPreciosAlimento } from './db/alimento'
 import { iniciarSincronia } from './db/sincronia'
@@ -99,7 +100,8 @@ navigator.storage
   .then((ya) => ya || navigator.storage.persist())
   .catch(() => {})
 
-iniciarActualizaciones()
+// La versión nueva se pone sola, pero nunca con una hoja a medio llenar.
+iniciarActualizaciones(hayHojaAbierta)
 iniciarInstalacion()
 // Lo último que costó cada tipo de alimento, para estimar lo que falta comprar.
 aprenderPreciosAlimento().catch(() => {})

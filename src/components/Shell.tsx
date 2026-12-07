@@ -54,7 +54,9 @@ function anchoDe(pathname: string): string {
   return 'lg:max-w-2xl'
 }
 
-// Llegó una versión nueva: se pone con un toque, cuando el productor quiera.
+// Llegó una versión nueva y todavía no hubo un momento para ponerla sola —se
+// pone al salir de la app o al abrirla, nunca con una hoja abierta—: mientras,
+// se pone con un toque.
 function AvisoVersionNueva() {
   const hay = useSyncExternalStore(suscribirVersionNueva, versionNueva)
   if (!hay) return null
