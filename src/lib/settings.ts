@@ -67,6 +67,8 @@ export interface Settings {
   telefonos: Record<string, string>
   /** Los gastos fijos del mes a los que se dijo que no, «energia:luz@2026-12»: ese mes no vuelven. */
   gastosOmitidos: string[]
+  /** Dónde está la granja, para el pronóstico. Con dos decimales: un kilómetro basta. */
+  ubicacion?: { lat: number; lon: number; nombre?: string }
 }
 
 const defaults: Settings = {
@@ -116,6 +118,7 @@ function completar(guardado: Record<string, unknown>): Settings {
     galpones: leerGalpones(guardado),
     preciosAlimento: leerPrecios(guardado.preciosAlimento),
     telefonos: leerTelefonos(guardado.telefonos),
+    ubicacion: leerUbicacion(guardado.ubicacion),
     gastosOmitidos: Array.isArray(guardado.gastosOmitidos)
       ? (guardado.gastosOmitidos as unknown[]).filter((x): x is string => typeof x === 'string')
       : [],
@@ -136,6 +139,13 @@ function leerPrecios(v: unknown): Partial<Record<FaseId, number>> {
     if (typeof p === 'number' && Number.isFinite(p) && p > 0) out[f] = p
   }
   return out
+}
+
+function leerUbicacion(v: unknown): Settings['ubicacion'] {
+  if (!v || typeof v !== 'object') return undefined
+  const { lat, lon, nombre } = v as Record<string, unknown>
+  if (typeof lat !== 'number' || typeof lon !== 'number' || Math.abs(lat) > 90 || Math.abs(lon) > 180) return undefined
+  return { lat, lon, nombre: typeof nombre === 'string' && nombre.trim() ? nombre.trim() : undefined }
 }
 
 // Solo números escritos, cada uno con el nombre de quien es.
