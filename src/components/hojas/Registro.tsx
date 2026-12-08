@@ -15,6 +15,8 @@ import { FASES, nombreFase, type AlimentoPorTipo } from '../../lib/alimentos'
 import type { FaseId } from '../../lib/standards'
 import { useEnvio } from '../useEnvio'
 import { enComputadora } from '../../lib/aparato'
+import { juntarNota, type Dictado } from '../../lib/dictado'
+import { DictarElDia } from '../Dictar'
 
 export function RegistroSheet({
   lote,
@@ -46,6 +48,9 @@ export function RegistroSheet({
   const [tempMax, setTempMax] = useState('')
   const [humedad, setHumedad] = useState('')
   const [feedOtro, setFeedOtro] = useState(false)
+  // La casilla de «Otro» se enfoca cuando se toca, no cuando se llena sola: al
+  // abrir un día o al dictarlo, el teclado taparía la hoja.
+  const [enfocarOtro, setEnfocarOtro] = useState(false)
   const [peso, setPeso] = useState('')
   const [sinPesar, setSinPesar] = useState(false)
   const [nota, setNota] = useState('')
@@ -99,6 +104,7 @@ export function RegistroSheet({
     setTempMax(r?.tempMaxC ? String(r.tempMaxC) : '')
     setHumedad(r?.humedadPct ? String(r.humedadPct) : '')
     setFeedOtro(valor != null && !chipsRef.current.includes(valor))
+    setEnfocarOtro(false)
     setPeso(r?.pesoPromedio != null ? String(r.pesoPromedio) : '')
     setSinPesar(!!r && r.pesoPromedio == null)
     setNota(r?.nota ?? '')
@@ -139,6 +145,7 @@ export function RegistroSheet({
     if (lb > 0) {
       setAlimento(String(enUnidad(lb, nueva)))
       setFeedOtro(true)
+      setEnfocarOtro(true)
     }
     saveSettings({ unidadAlimento: nueva })
   }
@@ -213,6 +220,43 @@ export function RegistroSheet({
     onClose()
   }
 
+  // Lo dicho con palabras, cada cosa en su casilla; lo que no se dijo se queda
+  // como estaba. Primero la fecha: si es otro día ya anotado, se trae y lo
+  // dicho va encima. Corrigiendo un día, la fecha no se mueve por lo dicho.
+  function aplicarDictado(d: Dictado): Dictado {
+    const aplicado = { ...d }
+    if (aplicado.fecha && (editar || aplicado.fecha === fecha)) delete aplicado.fecha
+    if (aplicado.fecha) cambiarFecha(aplicado.fecha)
+    if (d.mortalidad != null) setMortalidad(d.mortalidad)
+    if (d.causa) setCausa(d.causa)
+    if (d.descarte != null) setDescarte(d.descarte)
+    if (d.alimentoLb != null) {
+      const v = enUnidad(d.alimentoLb, unidad)
+      setAlimento(String(v))
+      setFeedOtro(!chips.includes(v))
+      setEnfocarOtro(false)
+    }
+    // Decir cuál alimento es elegirlo a mano, salvo que sea el que ya tocaba.
+    if (d.alimentoFase && d.alimentoFase !== faseInferida) {
+      setFaseAlimento(d.alimentoFase)
+      setFaseTocada(true)
+    }
+    if (d.aguaL != null) setAguaL(String(d.aguaL))
+    if (d.tempMaxC != null) setTempMax(String(d.tempMaxC))
+    if (d.humedadPct != null) setHumedad(String(d.humedadPct))
+    if (d.pesoLb != null) {
+      setPeso(String(d.pesoLb))
+      setSinPesar(false)
+    } else if (d.sinPesar) {
+      setPeso('')
+      setSinPesar(true)
+    }
+    const nota = d.nota
+    if (nota) setNota((n) => juntarNota(n, nota))
+    if (d.descarte || nota) setMasOpciones(true)
+    return aplicado
+  }
+
   async function eliminar() {
     if (!(await confirmar({ titulo: 'Eliminar registro', mensaje: 'Se borrará este día del ciclo.', confirmar: 'Eliminar', peligro: true }))) return
     await db.registros.delete(editar!.id)
@@ -222,6 +266,10 @@ export function RegistroSheet({
   return (
     <Sheet open={open} onClose={onClose} title={editar ? 'Editar registro' : 'Registro del día'}>
       <div className="space-y-5">
+        <DictarElDia
+          contexto={{ hoy: hoyISO(), fechaInicio: lote.fechaInicio, tope, unidad }}
+          alDictar={aplicarDictado}
+        />
         <Field
           label="Fecha"
           error={errorFecha}
@@ -360,6 +408,7 @@ export function RegistroSheet({
                 type="button"
                 onClick={() => {
                   setFeedOtro(true)
+                  setEnfocarOtro(true)
                   if (chips.includes(Number(alimento))) setAlimento('')
                 }}
                 aria-pressed={feedOtro}
@@ -381,7 +430,7 @@ export function RegistroSheet({
               placeholder={unidad === 'qq' ? 'Quintales (ej. 2.5)' : 'Libras de alimento'}
               aria-label={unidad === 'qq' ? 'Alimento que se dio, en quintales' : 'Alimento que se dio, en libras'}
               className={clsx(chips.length > 0 && 'mt-2')}
-              autoFocus={feedOtro}
+              autoFocus={enfocarOtro}
             />
           )}
           <p className="mt-1 text-xs text-ink-faint tnum">

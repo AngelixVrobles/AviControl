@@ -233,3 +233,11 @@ export const IconTeclado = (p: SVGProps<SVGSVGElement>) => (
     <path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8" />
   </svg>
 )
+
+// Decir el día: el micrófono del teclado.
+export const IconMicrofono = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" />
+  </svg>
+)

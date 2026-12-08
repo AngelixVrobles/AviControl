@@ -302,7 +302,7 @@ export function Ajustes() {
       <Seccion
         className="mb-3 mt-8"
         etiqueta="Leer facturas"
-        nota="Con una foto de la factura, la app saca el alimento con su tipo y sus quintales, lo demás por categoría y a qué ciclo va cada cosa. La lee la API de Claude con tu clave."
+        nota="Con una foto de la factura, la app saca el alimento con su tipo y sus quintales, lo demás por categoría y a qué ciclo va cada cosa. Con la misma clave, el registro del día se llena diciéndolo con tus palabras. Lo hace la API de Claude, con tu clave."
       />
       <Banda className="space-y-4 px-5 py-4">
         <ClaveApi />
