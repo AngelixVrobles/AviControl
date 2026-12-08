@@ -21,6 +21,8 @@ import {
 export interface Alerta {
   nivel: 'bad' | 'warn' | 'info'
   texto: string
+  /** Lo que se avisa al teléfono en el momento, sin esperar a la mañana. */
+  urgente?: 'agua'
 }
 
 const GRAVEDAD = { bad: 0, warn: 1, info: 2 }
@@ -123,6 +125,7 @@ export function computeAlertas(
   if (agua?.caidaPct != null) {
     alertas.push({
       nivel: 'bad',
+      urgente: 'agua',
       texto: `El agua bajó ${pct(agua.caidaPct, 0)} de golpe: revisa bebederos y aves hoy mismo`,
     })
   } else if (agua && agua.estado === 'bajo' && agua.dias.length >= 3) {
