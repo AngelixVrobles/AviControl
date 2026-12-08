@@ -55,6 +55,7 @@ import {
 } from "../components/sheets";
 import { CerrarSinAves, FaseActual, GuiaDelDia } from "./ciclo/Hoy";
 import { GastosDelArranque } from "../components/GastosRepetidos";
+import { RevisionDelCiclo } from "../components/Revision";
 import { Desvio, Diagnostico, GridCrecimiento, Muestreo } from "./ciclo/Crecimiento";
 import { ComoSalio, CorregirCierre, PrecioMinimo, PuntoOptimo, VentasPorPrecio } from "./ciclo/Dinero";
 import { Sociedad } from "./ciclo/Sociedad";
@@ -457,6 +458,9 @@ export function LoteDetail() {
             </>
           )}
           <FaseActual lote={lote} gastos={gastos} metrics={metrics} alimentos={alimentos} />
+          <RevisionDelCiclo
+            ciclo={{ lote, registros, gastos, ingresos, pesajes, aplicaciones, metrics, alertas, proyeccion }}
+          />
 
           <Seccion className="mb-3 mt-8" etiqueta="Historial" />
           {historial.length === 0 ? (

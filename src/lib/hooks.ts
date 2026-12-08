@@ -37,6 +37,31 @@ async function leerPerfilGranja(): Promise<PerfilGranja | undefined> {
   return perfilDeGranja(ciclos)
 }
 
+/**
+ * Las polladas cerradas más recientes de la granja, con sus cuentas, para
+ * comparar: la más nueva primero. Las de un socio no son de esta granja.
+ */
+export async function ultimosCerrados(excepto?: number, cuantos = 3): Promise<{ lote: Lote; metrics: LoteMetrics }[]> {
+  const lotes = (await db.lotes.where('estado').equals('cerrado').toArray())
+    .filter((l) => !l.compartido && l.id !== excepto)
+    .sort((a, b) => (b.fechaCierre ?? b.fechaInicio).localeCompare(a.fechaCierre ?? a.fechaInicio))
+    .slice(0, cuantos)
+  if (!lotes.length) return []
+  const perfil = await leerPerfilGranja()
+  return Promise.all(
+    lotes.map(async (lote) => {
+      const [registros, gastos, ingresos, pesajes] = await Promise.all([
+        db.registros.where('loteId').equals(lote.id).toArray(),
+        db.gastos.where('loteId').equals(lote.id).toArray(),
+        db.ingresos.where('loteId').equals(lote.id).toArray(),
+        db.pesajes.where('loteId').equals(lote.id).toArray(),
+      ])
+      for (const filas of [registros, gastos, ingresos, pesajes]) filas.sort(porFecha)
+      return { lote, metrics: computeMetrics(lote, registros, gastos, ingresos, { pesajes, perfil }) }
+    }),
+  )
+}
+
 // La fecha de hoy, que cambia sola a medianoche y al volver a la app. Las
 // cuentas del ciclo dependen del día: con la app abierta de un día para otro,
 // el día del ciclo, los días sin registro y el registro de hoy se quedaban en
