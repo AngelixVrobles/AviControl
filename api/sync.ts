@@ -22,6 +22,10 @@ export const TABLAS = [
   'abonos',
   'entregas',
   'ajustes',
+  // Lo que arma la app para los avisos, el calendario y el lunes.
+  'agenda',
+  // La revisión con IA de cada ciclo: la de la app y la del lunes.
+  'revisiones',
 ] as const
 
 /** Filas que se reciben por envío: lo que manda la app cabe de sobra en lo que acepta Vercel. */
@@ -237,11 +241,36 @@ export async function POST(request: Request): Promise<Response> {
     const { desde, cambios } = revisarCuerpo(cuerpo)
     const sql = neon(url)
     const q: Consulta = (texto, params) => sql.query(texto, params) as Promise<Record<string, unknown>[]>
-    return json(await sincronizar(q, await idDeGranja(codigo), desde, cambios))
+    const granja = await idDeGranja(codigo)
+    const respuesta = await sincronizar(q, granja, desde, cambios)
+    const agenda = cambios.find((c) => c.tabla === 'agenda' && c.datos)
+    if (agenda) await urgentes(q, granja, agenda.datos, request)
+    return json(respuesta)
   } catch (e) {
     if (e instanceof ErrorSync) return json({ error: e.codigo }, e.estado)
     console.error(e)
     return json({ error: 'servidor' }, 500)
+  }
+}
+
+/**
+ * Lo urgente de la agenda que acaba de llegar —el agua que bajó de golpe—, a
+ * los otros aparatos de la granja. Si falla, la sincronización sigue igual.
+ */
+async function urgentes(q: Consulta, granja: string, datos: unknown, request: Request) {
+  try {
+    // Solo cuando hace falta: los avisos traen su librería.
+    const { avisarUrgentes, clavesVapid, mandadorWebPush } = await import('./_push.js')
+    const quien = request.headers.get('x-avisos')
+    await avisarUrgentes(
+      q,
+      granja,
+      datos,
+      async () => mandadorWebPush(await clavesVapid(q), new URL(request.url).origin),
+      quien && /^[0-9a-f]{64}$/.test(quien) ? quien : null,
+    )
+  } catch (e) {
+    console.error('urgentes', e)
   }
 }
 
