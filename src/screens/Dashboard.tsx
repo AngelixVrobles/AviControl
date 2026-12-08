@@ -17,6 +17,7 @@ import { valorHoy } from '../lib/venta'
 import { diasSinRespaldo, tocaRecordarRespaldo } from '../lib/respaldo'
 import { useRespaldo } from '../components/useRespaldo'
 import { GastosDelMes } from '../components/GastosRepetidos'
+import { CalorQueViene } from '../components/CalorQueViene'
 import { ListaNovedades } from '../components/Novedades'
 import { AvisoInstalar } from '../components/Instalar'
 import { leerNovedadesVistas, marcarNovedadesVistas, NOVEDADES, tocaNovedades } from '../lib/novedades'
@@ -142,6 +143,7 @@ export function Dashboard() {
         <div className="grid grid-cols-[minmax(0,1fr)_22rem] items-start gap-10 xl:grid-cols-[minmax(0,1fr)_25rem]">
           <div className="min-w-0">
             <RegistroDeHoy activos={activos} />
+            <CalorQueViene />
             <Alertas activos={activos} />
             <FacturasEnEspera />
             <GastosDelMes />
@@ -159,6 +161,8 @@ export function Dashboard() {
       ) : (
         <>
           <RegistroDeHoy activos={activos} />
+
+          <CalorQueViene />
 
           <Alertas activos={activos} />
 

@@ -30,6 +30,7 @@ import { confirmar, toast } from '../components/confirm'
 import { ClaveApi, ElegirModelo } from '../components/ClaveApi'
 import { useClaveApi } from '../lib/claveApi'
 import { SeccionGranja } from '../components/Granja'
+import { SeccionUbicacion } from '../components/Ubicacion'
 import { useConexion } from '../components/useSincronia'
 import { elOtro, enComputadora, esteAparato } from '../lib/aparato'
 
@@ -295,6 +296,8 @@ export function Ajustes() {
           />
         </Field>
       </Banda>
+
+      <SeccionUbicacion />
 
       <Seccion
         className="mb-3 mt-8"
