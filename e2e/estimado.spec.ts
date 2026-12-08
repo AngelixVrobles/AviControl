@@ -58,7 +58,7 @@ test('el precio de una venta a crédito se corrige desde «Te deben»', async ({
   await page.goto('/cobros')
   const main = page.getByRole('main')
   await expect(main).toContainText('30,000')
-  await page.getByRole('button', { name: /Cobrar/ }).first().click()
+  await page.getByRole('button', { name: /Cobrar →/ }).first().click()
   const cobro = page.getByRole('dialog', { name: /Cobrar a Doña Rosa/ })
   await expect(cobro).toContainText('550 lb a RD$60')
   await cobro.getByRole('button', { name: /Corregir la venta/ }).click()
