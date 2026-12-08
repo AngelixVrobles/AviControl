@@ -53,7 +53,7 @@ export function ClaveApi({
     setValor('')
     setEditando(false)
     setResultado(aviso ? { tono: 'aviso', texto: aviso } : null)
-    if (!aviso) toast('Clave guardada: ya puedes leer facturas y dictar el día.')
+    if (!aviso) toast('Clave guardada: ya puedes leer facturas, dictar el día y revisar el ciclo.')
     onLista?.()
   }
 
@@ -89,7 +89,7 @@ export function ClaveApi({
   async function quitar() {
     const ok = await confirmar({
       titulo: 'Quitar la clave',
-      mensaje: 'Sin la clave no se pueden leer facturas con una foto ni dictar el día. Lo que ya está anotado no cambia.',
+      mensaje: 'Sin la clave no se pueden leer facturas con una foto, dictar el día ni revisar el ciclo. Lo que ya está anotado no cambia.',
       confirmar: 'Quitar',
       peligro: true,
     })
