@@ -6,6 +6,9 @@ import { CAUSAS_BAJA, categoriaLabel } from './labels'
 import { diasEntre, plural, sumarDias } from './format'
 import { fcaEstandar, mortalidadEsperadaPct, pesoEstandarLb, tempRecomendadaC } from './standards'
 import { pedirJson, ErrorLectura, MENSAJE_ERROR } from './claude'
+import { leerRevision, type Revision } from './revisiones'
+
+export * from './revisiones'
 
 // La revisión con IA: los números del ciclo, en texto, y Claude dice en
 // palabras qué cambió y qué haría. El texto es el mismo que va al servidor
@@ -214,41 +217,6 @@ export function instruccionesRevision(resumen: string, activo: boolean): string 
   ].join('\n')
 }
 
-export interface PuntoRevision {
-  tipo: 'bien' | 'ojo' | 'hacer'
-  texto: string
-}
-
-export interface Revision {
-  titular: string
-  puntos: PuntoRevision[]
-  /** Cuándo se hizo, en milisegundos. */
-  creado: number
-  /** El día del ciclo que se revisó. */
-  dia: number
-  modelo?: string
-}
-
-const limpio = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '')
-
-/** Lo que volvió, revisado: sin titular no hay revisión, y como mucho cinco puntos. */
-export function leerRevision(raw: unknown): Pick<Revision, 'titular' | 'puntos'> | undefined {
-  if (!raw || typeof raw !== 'object') return undefined
-  const o = raw as Record<string, unknown>
-  const titular = limpio(o.titular, 240)
-  if (!titular) return undefined
-  const puntos = (Array.isArray(o.puntos) ? o.puntos : [])
-    .map((p): PuntoRevision | undefined => {
-      if (!p || typeof p !== 'object') return undefined
-      const { tipo, texto } = p as Record<string, unknown>
-      const t = limpio(texto, 600)
-      return t && (tipo === 'bien' || tipo === 'ojo' || tipo === 'hacer') ? { tipo, texto: t } : undefined
-    })
-    .filter((p): p is PuntoRevision => !!p)
-    .slice(0, 5)
-  return { titular, puntos }
-}
-
 export async function revisarCiclo(c: CicloParaRevisar, senal?: AbortSignal): Promise<Revision> {
   const raw = await pedirJson({
     instrucciones: instruccionesRevision(resumenParaRevision(c), c.lote.estado === 'activo'),
@@ -276,39 +244,5 @@ export function mensajeErrorRevision(e: unknown): string {
       return 'No salió la revisión. Intenta otra vez.'
     default:
       return MENSAJE_ERROR[codigo]
-  }
-}
-
-// ---------------------------------------------------------------------------
-// La última de cada ciclo, guardada en este aparato
-
-const CLAVE = 'avicontrol.revisiones'
-const MAX_GUARDADAS = 20
-
-function leerTodas(): Record<string, Revision> {
-  try {
-    const v = JSON.parse(localStorage.getItem(CLAVE) ?? '{}') as unknown
-    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, Revision>) : {}
-  } catch {
-    return {}
-  }
-}
-
-export function revisionGuardada(loteId: number): Revision | undefined {
-  const r = leerTodas()[String(loteId)]
-  const ok = r && typeof r.creado === 'number' && typeof r.dia === 'number' && leerRevision(r)
-  return ok ? { ...r, ...ok } : undefined
-}
-
-export function guardarRevision(loteId: number, r: Revision) {
-  const todas = { ...leerTodas(), [String(loteId)]: r }
-  // Las más viejas se van: de un ciclo de hace un año ya no hace falta.
-  const quedan = Object.entries(todas)
-    .sort((a, b) => (b[1]?.creado ?? 0) - (a[1]?.creado ?? 0))
-    .slice(0, MAX_GUARDADAS)
-  try {
-    localStorage.setItem(CLAVE, JSON.stringify(Object.fromEntries(quedan)))
-  } catch {
-    // Sin dónde guardarla, se ve ahora y se pide otra vez la próxima.
   }
 }

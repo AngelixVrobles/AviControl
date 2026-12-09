@@ -31,11 +31,14 @@ const SYNC = new Set<string>(TABLAS_SYNC)
 
 export const esTablaSync = (t: string): t is TablaSync => SYNC.has(t)
 
-/** Un cambio por mandar: el último de cada fila. Los ajustes de la granja van como una fila más. */
+/**
+ * Un cambio por mandar: el último de cada fila. Los ajustes de la granja y la
+ * revisión con IA de cada ciclo, que no están en la base, van como una fila más.
+ */
 export interface Cambio {
   /** `tabla:id`. */
   k: string
-  tabla: TablaSync | 'ajustes'
+  tabla: TablaSync | 'ajustes' | 'revisiones'
   id: number | string
   /** Al azar en cada cambio: si la fila cambia otra vez mientras se manda, la nota no se borra. */
   n: number

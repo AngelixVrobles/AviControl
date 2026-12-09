@@ -22,7 +22,7 @@ import { porFecha } from './orden'
 // peso de la que sigue se acerca a eso. Y sus pesajes de poco antes de vender
 // contra lo que pagó el pollero dicen cuánto se aparta su báscula. Los ciclos
 // que mandó un socio no son de esta granja y no enseñan.
-async function leerPerfilGranja(): Promise<PerfilGranja | undefined> {
+export async function leerPerfilGranja(): Promise<PerfilGranja | undefined> {
   const cerrados = (await db.lotes.where('estado').equals('cerrado').toArray()).filter((l) => !l.compartido)
   const ciclos: CicloAprendido[] = []
   for (const l of cerrados) {

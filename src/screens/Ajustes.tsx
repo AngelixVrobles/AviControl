@@ -30,6 +30,7 @@ import { confirmar, toast } from '../components/confirm'
 import { ClaveApi, ElegirModelo } from '../components/ClaveApi'
 import { useClaveApi } from '../lib/claveApi'
 import { SeccionGranja } from '../components/Granja'
+import { SeccionAvisos } from '../components/Avisos'
 import { SeccionUbicacion } from '../components/Ubicacion'
 import { useConexion } from '../components/useSincronia'
 import { elOtro, enComputadora, esteAparato } from '../lib/aparato'
@@ -238,6 +239,7 @@ export function Ajustes() {
       )}
 
       <SeccionGranja />
+      <SeccionAvisos />
 
       <Seccion className="mb-3 mt-8" etiqueta="Producción" />
       <Banda className="divide-y divide-line">

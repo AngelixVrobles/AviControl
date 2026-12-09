@@ -69,6 +69,10 @@ export interface Settings {
   gastosOmitidos: string[]
   /** Dónde está la granja, para el pronóstico. Con dos decimales: un kilómetro basta. */
   ubicacion?: { lat: number; lon: number; nombre?: string }
+  /** A dónde llega cada lunes la copia de la granja. */
+  correoCopia?: string
+  /** Si el servidor revisa con IA los ciclos cada lunes. */
+  revisionSemanal?: boolean
 }
 
 const defaults: Settings = {

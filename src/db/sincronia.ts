@@ -20,6 +20,14 @@ import {
 import { filaValida } from '../lib/validar'
 import { num, plural } from '../lib/format'
 import { MENSAJE_SYNC, type ErrorSync } from '../lib/estadoSync'
+import {
+  REVISION_GUARDADA,
+  ciclosConRevision,
+  guardarRevisionDeFuera,
+  revisionGuardada,
+  type RevisionGuardada,
+} from '../lib/revisiones'
+import { idDeAvisos, quitarAvisos } from '../lib/avisos'
 
 // Sincronizar es mandar lo anotado aquí y bajar lo que anotó la otra
 // computadora, en la misma llamada. Si los dos cambiaron la misma fila, queda
@@ -93,7 +101,12 @@ async function llamar(codigo: string, cuerpo: { desde: number; cambios: FilaEnvi
   try {
     r = await fetch(DIRECCION, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${codigo}` },
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${codigo}`,
+        // Lo urgente que se anota aquí se avisa a los otros aparatos, no a este.
+        ...(idDeAvisos() && { 'x-avisos': idDeAvisos() }),
+      },
       body: JSON.stringify(cuerpo),
       cache: 'no-store',
       signal: AbortSignal.timeout(60_000),
@@ -125,6 +138,8 @@ async function leerPendientes(): Promise<{ enviar: FilaEnviada[]; leidos: Cambio
     const porTabla = new Map<TablaSync, Cambio[]>()
     for (const c of pendientes) {
       if (c.tabla === 'ajustes') filas.set(c.k, ajustesDeGranja())
+      else if (c.tabla === 'revisiones')
+        filas.set(c.k, (revisionGuardada(Number(c.id)) as Record<string, unknown> | undefined) ?? null)
       else if (esTablaSync(c.tabla)) porTabla.set(c.tabla, [...(porTabla.get(c.tabla) ?? []), c])
     }
     for (const [tabla, cs] of porTabla) {
@@ -155,6 +170,7 @@ const agregar = <K, V>(m: Map<K, V[]>, k: K, v: V) => m.set(k, [...(m.get(k) ?? 
  */
 async function aplicar(bajadas: FilaBajada[], mandados: Cambio[]) {
   let ajustes: Record<string, unknown> | undefined
+  const revisiones: FilaBajada[] = []
   await db.transaction('rw', [db.cambios, ...tablas()], async (tx) => {
     sinRegistrar(tx)
     if (mandados.length) {
@@ -171,6 +187,10 @@ async function aplicar(bajadas: FilaBajada[], mandados: Cambio[]) {
         if (c.datos) ajustes = c.datos
         continue
       }
+      if (c.tabla === 'revisiones') {
+        if (c.datos) revisiones.push(c)
+        continue
+      }
       if (!esTablaSync(c.tabla)) continue
       const id = Number(c.id)
       if (!Number.isSafeInteger(id)) continue
@@ -181,6 +201,7 @@ async function aplicar(bajadas: FilaBajada[], mandados: Cambio[]) {
     for (const [t, ids] of quitar) await db.table(t).bulkDelete(ids)
   })
   if (ajustes) aplicarAjustesDeGranja(ajustes)
+  for (const r of revisiones) guardarRevisionDeFuera(Number(r.id), r.datos)
 }
 
 /** Todo lo de aquí, como pendiente: al crear la granja, o si el servidor perdió lo que tenía. */
@@ -192,26 +213,89 @@ export async function encolarTodo() {
       await db.cambios.bulkPut(ids.map((id) => ({ k: claveCambio(t, id), tabla: t, id, n: idNuevo(), ts })))
     }
     await db.cambios.put({ k: claveCambio('ajustes', 'granja'), tabla: 'ajustes', id: 'granja', n: idNuevo(), ts })
+    await db.cambios.bulkPut(
+      ciclosConRevision().map((id) => ({ k: claveCambio('revisiones', id), tabla: 'revisiones', id, n: idNuevo(), ts })),
+    )
   })
+  // El servidor no tiene la agenda: va otra vez.
+  olvidarAgenda()
 }
 
-async function marcarAjustes() {
+/** Lo que no está en la base —los ajustes, una revisión— también se manda. */
+async function marcar(tabla: 'ajustes' | 'revisiones', id: string | number) {
   if (!conectada()) return
-  await db.cambios.put({
-    k: claveCambio('ajustes', 'granja'),
-    tabla: 'ajustes',
-    id: 'granja',
-    n: idNuevo(),
-    ts: Date.now(),
-  })
+  await db.cambios.put({ k: claveCambio(tabla, id), tabla, id, n: idNuevo(), ts: Date.now() })
   programar(1500)
 }
 
+// --- La agenda ----------------------------------------------------------------
+
+// Lo que tiene fecha y lo urgente, armado con las cuentas de la app: con eso el
+// servidor manda los avisos, arma el calendario y la revisión del lunes. Se
+// manda al quedar al día, si cambió desde la última vez.
+
+type ArmarAgenda = () => Promise<object | undefined>
+let armarAgenda: ArmarAgenda | undefined
+
+/** Quién arma la agenda. Va aparte: las cuentas son de la app, no de la sincronización. */
+export function usarAgenda(f: ArmarAgenda | undefined) {
+  armarAgenda = f
+}
+
+const HUELLA_AGENDA = 'avicontrol.agendaMandada'
+
+function olvidarAgenda() {
+  try {
+    localStorage.removeItem(HUELLA_AGENDA)
+  } catch {
+    // Sin dónde guardarla, se manda cada vez.
+  }
+}
+
+async function huella(texto: string): Promise<string> {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto))
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** La agenda, si no es la que ya tiene el servidor de esta granja. */
+async function agendaNueva(codigo: string): Promise<{ fila: FilaEnviada; huella: string } | undefined> {
+  if (!armarAgenda) return undefined
+  let datos: object | undefined
+  try {
+    datos = await armarAgenda()
+  } catch (e) {
+    // Sin agenda, lo demás se sincroniza igual.
+    console.error(e)
+    return undefined
+  }
+  if (!datos) return undefined
+  const h = await huella(`${codigo}:${JSON.stringify(datos)}`)
+  let ya: string | null = null
+  try {
+    ya = localStorage.getItem(HUELLA_AGENDA)
+  } catch {
+    // Se manda.
+  }
+  return ya === h ? undefined : { fila: { tabla: 'agenda', id: 'granja', datos: datos as Record<string, unknown> }, huella: h }
+}
+
+function recordarAgenda(h: string) {
+  try {
+    localStorage.setItem(HUELLA_AGENDA, h)
+  } catch {
+    // Se manda otra vez la próxima.
+  }
+}
+
 async function ronda() {
+  // La agenda se arma una vez, al quedar al día, y va en una vuelta más.
+  let agenda: { fila: FilaEnviada; huella: string } | undefined
+  let agendaVista = false
   for (let vuelta = 0; vuelta < 1000; vuelta++) {
     const con = leerConexion()
     if (!con) return
     const { enviar, leidos } = await leerPendientes()
+    if (agenda) enviar.push(agenda.fila)
     let r: Respuesta
     try {
       r = await llamar(con.codigo, { desde: con.cursor, cambios: enviar })
@@ -234,9 +318,18 @@ async function ronda() {
     // Desconectada mientras tanto: no se vuelve a guardar.
     if (!leerConexion()) return
     actualizarConexion({ cursor: r.cursor, serie: r.serie })
+    if (agenda) {
+      recordarAgenda(agenda.huella)
+      agenda = undefined
+    }
     // Al día: no hay más que bajar, y lo mandado ya salió de la lista (lo que
     // cambió mientras se mandaba va en otra vuelta).
-    if (!r.mas && (!enviar.length || (await db.cambios.count()) === 0)) break
+    if (!r.mas && (!enviar.length || (await db.cambios.count()) === 0)) {
+      if (agendaVista) break
+      agendaVista = true
+      agenda = await agendaNueva(con.codigo)
+      if (!agenda) break
+    }
   }
   actualizarConexion({ ultima: Date.now() })
 }
@@ -316,7 +409,8 @@ export async function unirse(texto: string): Promise<'bajo' | 'subio'> {
   if (!codigoValido(codigo)) throw new FalloSync('codigo')
   const primera = await llamar(codigo, { desde: 0, cambios: [] })
   const antes = await resumen()
-  const vacia = !primera.mas && primera.cambios.every((c) => c.tabla === 'ajustes' || c.datos == null)
+  // Los ajustes, la agenda o una revisión sin ciclos no son datos de la granja.
+  const vacia = !primera.mas && primera.cambios.every((c) => !esTablaSync(c.tabla) || c.datos == null)
   if (vacia && antes.hay) {
     await db.cambios.clear()
     guardarConexion({ codigo, cursor: primera.cursor, serie: primera.serie })
@@ -347,7 +441,11 @@ export async function hayDatos() {
 
 /** Deja de sincronizar. Los datos se quedan; lo que faltaba por mandar, no se manda. */
 export async function desconectar() {
+  // Sin la granja, este aparato ya no recibe sus avisos.
+  const con = leerConexion()
+  if (idDeAvisos()) await quitarAvisos(con?.codigo)
   quitarConexion()
+  olvidarAgenda()
   await db.cambios.clear()
   cambiar({ error: undefined })
 }
@@ -368,7 +466,12 @@ export function iniciarSincronia() {
   alAnotar(() => programar(1500))
   window.addEventListener('settings-changed', (e) => {
     const d = (e as CustomEvent<CambioDeAjustes | undefined>).detail
-    if (d?.claves && !d.remoto && esDeLaGranja(d.claves)) void marcarAjustes()
+    if (d?.claves && !d.remoto && esDeLaGranja(d.claves)) void marcar('ajustes', 'granja')
+  })
+  // La revisión que se pidió aquí también se ve en la otra computadora.
+  window.addEventListener(REVISION_GUARDADA, (e) => {
+    const { loteId, deFuera } = (e as CustomEvent<RevisionGuardada>).detail
+    if (!deFuera) void marcar('revisiones', loteId)
   })
   window.addEventListener('online', () => programar(0))
   window.addEventListener('focus', () => programar(0, { siNoHaceRato: true }))

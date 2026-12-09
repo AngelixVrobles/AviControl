@@ -42,6 +42,20 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    // En desarrollo no corren las funciones de Vercel: /api dice que no hay
+    // servidor, como la app publicada sin él. Si no, Vite servía el código de
+    // api/ como módulo, y al ver sus librerías recargaba la página.
+    {
+      name: 'sin-servidor-en-desarrollo',
+      apply: 'serve',
+      configureServer(server) {
+        server.middlewares.use('/api/', (_req, res) => {
+          res.statusCode = 404
+          res.setHeader('content-type', 'application/json; charset=utf-8')
+          res.end(JSON.stringify({ error: 'sin_servidor' }))
+        })
+      },
+    },
     VitePWA({
       registerType: 'autoUpdate',
       // La app registra el service worker ella misma, para avisar cuando hay
@@ -56,6 +70,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2}'],
         // El servidor de la granja no es una página de la app.
         navigateFallbackDenylist: [/^\/api\//],
+        // Los avisos al teléfono: los recibe el service worker (public/sw-avisos.js).
+        importScripts: ['sw-avisos.js'],
       },
       manifest: {
         name: 'AviControl',

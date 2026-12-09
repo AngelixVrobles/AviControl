@@ -77,7 +77,8 @@ export function RevisionDelCiclo({ ciclo }: { ciclo: Ciclo }) {
           ) : revision ? (
             <>
               <span className="block text-xs text-ink-faint">
-                Revisión con IA{activo ? ` · del día ${num(revision.dia)}` : ''}
+                {revision.semanal ? 'Revisión de la semana' : 'Revisión con IA'}
+                {activo ? ` · del día ${num(revision.dia)}` : ''}
               </span>
               <span className="mt-0.5 block font-display text-lg font-semibold leading-snug">
                 {sinPartir(revision.titular)}

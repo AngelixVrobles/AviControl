@@ -10,7 +10,7 @@ import { iniciarActualizaciones } from './lib/actualizacion'
 import { hayHojaAbierta } from './components/hojasAbiertas'
 import { iniciarInstalacion } from './lib/instalar'
 import { aprenderPreciosAlimento } from './db/alimento'
-import { iniciarSincronia } from './db/sincronia'
+import { iniciarSincronia, usarAgenda } from './db/sincronia'
 
 // Inicio y Ciclos van en el paquete de entrada; las demás pantallas se bajan
 // cuando se abren. Antes la app entera —765 kB— tenía que llegar antes de
@@ -105,8 +105,14 @@ iniciarActualizaciones(hayHojaAbierta)
 iniciarInstalacion()
 // Lo último que costó cada tipo de alimento, para estimar lo que falta comprar.
 aprenderPreciosAlimento().catch(() => {})
-// Con la granja conectada, el teléfono y la computadora se ponen al día.
+// Con la granja conectada, el teléfono y la computadora se ponen al día. Con
+// lo demás va la agenda: con ella el servidor avisa y arma el calendario.
+usarAgenda(() => import('./db/agenda').then((m) => m.agendaDeLaGranja()))
 iniciarSincronia()
+// Al tocar un aviso con la app abierta, va a donde dice sin recargar.
+navigator.serviceWorker?.addEventListener('message', (e: MessageEvent<{ tipo?: string; url?: unknown }>) => {
+  if (e.data?.tipo === 'abrir' && typeof e.data.url === 'string' && e.data.url.startsWith('/')) void router.navigate(e.data.url)
+})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
