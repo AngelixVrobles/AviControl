@@ -86,7 +86,7 @@ test('lo dicho llena el registro, y se guarda después de revisarlo', async ({ p
   await hoja.getByRole('button', { name: 'Llenar el registro' }).click()
 
   await expect(hoja.getByRole('status')).toContainText(
-    'Listo. 3 muertos (calor), 9\u00a0qq de alimento, 568\u00a0L de agua, 34\u00a0°C y una nota. Revísalo y guarda.',
+    'Listo. 3 muertos (calor), 9\u00a0qq de alimento, 568\u00a0L de agua (150\u00a0galones), 34\u00a0°C y una nota. Revísalo y guarda.',
   )
   expect(pedidos[0]).toContain('<dicho>Murieron 3 de calor, se le dieron 9 sacos')
   await expect(hoja.getByRole('textbox', { name: 'Mortalidad' })).toHaveValue('3')

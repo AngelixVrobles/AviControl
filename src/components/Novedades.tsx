@@ -16,7 +16,7 @@ export function ListaNovedades({ corta = false }: { corta?: boolean }) {
             <span aria-hidden className="text-forest-600">
               •
             </span>
-            <span>{c}</span>
+            <Cosa texto={c} />
           </li>
         ))}
       </ul>
@@ -26,9 +26,20 @@ export function ListaNovedades({ corta = false }: { corta?: boolean }) {
           onClick={() => setTodas(true)}
           className="-mx-2 mt-1 px-2 py-3 text-sm font-medium text-forest-600"
         >
-          Ver {faltan === 1 ? 'la otra' : `las otras ${num(faltan)}`} →
+          Ver {faltan === 1 ? 'la otra' : `las otras ${num(faltan)}`} <span aria-hidden>→</span>
         </button>
       )}
     </>
+  )
+}
+
+/** «Dictar el día: arriba del registro…»: lo que es, en negrita; el detalle, normal. */
+function Cosa({ texto }: { texto: string }) {
+  const i = texto.indexOf(': ')
+  if (i < 0) return <span>{texto}</span>
+  return (
+    <span>
+      <strong className="font-semibold text-ink">{texto.slice(0, i)}:</strong> {texto.slice(i + 2)}
+    </span>
   )
 }

@@ -19,7 +19,7 @@ import { useSettings } from '../lib/hooks'
 import { Banda, Button, Field, Input, Segmentado, Seccion, Sheet } from './ui'
 import { toast } from './confirm'
 import { useConexion } from './useSincronia'
-import { IconCalendario, IconCampana } from './icons'
+import { IconCalendario, IconCampana, IconChispas, IconCorreo } from './icons'
 
 // Lo que el servidor de la granja hace solo, sin abrir la app: los avisos al
 // teléfono, el calendario, la copia de cada lunes al correo y la revisión de
@@ -70,11 +70,18 @@ const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const BOTON =
   'flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-semibold transition active:scale-[0.97]'
 
+/** Sube a «Teléfono y computadora», que está justo arriba, con el foco en el botón que conecta. */
+function irAConectar() {
+  document.getElementById('sincronia')?.scrollIntoView({ block: 'start' })
+  document.getElementById('crear-codigo')?.focus({ preventScroll: true })
+}
+
 export function SeccionAvisos() {
   const conexion = useConexion()
   const s = useSettings()
   const servidor = useServidor(!!conexion)
   const [calendario, setCalendario] = useState(false)
+  const [errorCorreo, setErrorCorreo] = useState<string>()
 
   return (
     <>
@@ -85,9 +92,16 @@ export function SeccionAvisos() {
         nota={
           conexion
             ? 'El servidor de la granja te avisa lo del día, pone el ciclo en tu calendario y cada lunes te manda la copia y la revisión, aunque no abras la app.'
-            : 'Con la granja conectada —aquí arriba, «Crear el código de la granja»—, te llegan avisos al teléfono, el ciclo sale en tu calendario y cada lunes te llega la copia al correo.'
+            : 'Avisos en el teléfono, el ciclo en tu calendario y cada lunes la copia en tu correo, aunque no abras la app. Salen del servidor de la granja: primero hay que conectarla.'
         }
       />
+      {!conexion && (
+        <Banda className="px-5 py-4">
+          <Button variant="soft" onClick={irAConectar}>
+            Conectar la granja
+          </Button>
+        </Banda>
+      )}
       {conexion && (
         <Banda className="divide-y divide-line">
           <FilaAvisos />
@@ -104,53 +118,72 @@ export function SeccionAvisos() {
               </Button>
             </div>
           </div>
-          <div className="space-y-4 px-5 py-4">
-            <Field
-              label="La copia de cada lunes, al correo"
-              hint="La copia completa de la granja, la misma que se restaura aquí arriba con «Restaurar». Vacío: no se manda."
-            >
-              <Input
-                key={s.correoCopia ?? ''}
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                placeholder="tucorreo@gmail.com"
-                defaultValue={s.correoCopia ?? ''}
-                onBlur={(e) => {
-                  const v = e.target.value.trim()
-                  if (v && !CORREO.test(v)) {
-                    toast('Ese correo no se ve bien: revísalo.')
-                    return
-                  }
-                  if (v !== (s.correoCopia ?? '')) saveSettings({ correoCopia: v || undefined })
-                }}
-              />
-            </Field>
-            {s.correoCopia && servidor && !servidor.correo && (
-              <p className="text-sm leading-relaxed text-amber-text">
-                Para que salga, falta poner en Vercel el Gmail desde donde se manda: GMAIL_USER y GMAIL_APP_PASSWORD.
+          <div className="flex items-start gap-3 px-5 py-4">
+            <IconCorreo width={22} height={22} className="mt-0.5 shrink-0 text-forest-600" aria-hidden />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">La copia de cada lunes</p>
+              <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">
+                La copia completa de la granja, la misma que se restaura aquí arriba con «Restaurar».
               </p>
-            )}
+              <Field
+                className="mt-3"
+                label="Tu correo, para la copia"
+                error={errorCorreo}
+                hint="Vacío: no se manda."
+              >
+                <Input
+                  key={s.correoCopia ?? ''}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="tucorreo@gmail.com"
+                  defaultValue={s.correoCopia ?? ''}
+                  aria-invalid={!!errorCorreo}
+                  onChange={() => errorCorreo && setErrorCorreo(undefined)}
+                  onBlur={(e) => {
+                    const v = e.target.value.trim()
+                    if (v && !CORREO.test(v)) {
+                      setErrorCorreo('Ese correo está incompleto: escríbelo como nombre@gmail.com.')
+                      return
+                    }
+                    setErrorCorreo(undefined)
+                    if (v === (s.correoCopia ?? '')) return
+                    saveSettings({ correoCopia: v || undefined })
+                    toast(v ? `Cada lunes, la copia a ${v}.` : 'Ya no se manda la copia por correo.')
+                  }}
+                />
+              </Field>
+              {s.correoCopia && servidor && !servidor.correo && (
+                <p className="mt-2 text-sm leading-relaxed text-amber-text">
+                  Todavía no sale: falta decirle al servidor desde qué Gmail mandarla. En Vercel: GMAIL_USER y
+                  GMAIL_APP_PASSWORD.
+                </p>
+              )}
+            </div>
           </div>
-          <div className="px-5 py-4">
-            <span className="mb-1.5 block text-sm font-medium text-ink-soft">La revisión con IA, cada lunes</span>
-            <Segmentado
-              etiqueta="La revisión con IA, cada lunes"
-              valor={s.revisionSemanal ? 'si' : 'no'}
-              opciones={[
-                { id: 'si', label: 'Que llegue sola' },
-                { id: 'no', label: 'Solo si la pido' },
-              ]}
-              onCambio={(v) => saveSettings({ revisionSemanal: v === 'si' || undefined })}
-            />
-            <p className="mt-2 text-xs leading-relaxed text-ink-faint">
-              Claude revisa cada ciclo en curso: la revisión sale en su tarjeta, como aviso y en el correo del lunes.
-            </p>
-            {s.revisionSemanal && servidor && !servidor.ia && (
-              <p className="mt-2 text-sm leading-relaxed text-amber-text">
-                Para que llegue sola, falta poner tu clave de la API de Claude en Vercel: ANTHROPIC_API_KEY.
+          <div className="flex items-start gap-3 px-5 py-4">
+            <IconChispas width={22} height={22} className="mt-0.5 shrink-0 text-forest-600" aria-hidden />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">La revisión con IA, cada lunes</p>
+              <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">
+                Claude revisa cada ciclo en curso: sale en su tarjeta, como aviso y en el correo del lunes.
               </p>
-            )}
+              <Segmentado
+                className="mt-3"
+                etiqueta="La revisión con IA, cada lunes"
+                valor={s.revisionSemanal ? 'si' : 'no'}
+                opciones={[
+                  { id: 'si', label: 'Que llegue sola' },
+                  { id: 'no', label: 'Solo si la pido' },
+                ]}
+                onCambio={(v) => saveSettings({ revisionSemanal: v === 'si' || undefined })}
+              />
+              {s.revisionSemanal && servidor && !servidor.ia && (
+                <p className="mt-2 text-sm leading-relaxed text-amber-text">
+                  Todavía no llega: falta poner tu clave de Claude en el servidor. En Vercel: ANTHROPIC_API_KEY.
+                </p>
+              )}
+            </div>
           </div>
         </Banda>
       )}
@@ -200,7 +233,8 @@ function FilaAvisos() {
         </p>
         {soporte === 'instalar' ? (
           <p className="mt-2 text-sm leading-relaxed text-amber-text">
-            En el iPhone llegan solo a la app de la pantalla de inicio: ábrela desde su ícono y actívalos ahí.
+            En el iPhone llegan solo a la app instalada. En Safari, toca Compartir y después «Añadir a pantalla de
+            inicio»; luego ábrela desde su ícono y actívalos ahí.
           </p>
         ) : soporte === 'no' ? (
           <p className="mt-2 text-sm leading-relaxed text-ink-faint">Este navegador no recibe avisos.</p>
@@ -214,15 +248,14 @@ function FilaAvisos() {
               type="button"
               disabled={ocupado}
               onClick={() => void quitar()}
-              className="py-2 text-sm font-medium text-ink-soft"
+              className="-my-1 py-3 text-sm font-medium text-ink-soft"
             >
               Quitarlos
             </button>
           </div>
         ) : estado === 'bloqueados' ? (
-          <p role="alert" className="mt-2 text-sm leading-relaxed text-clay-text">
-            {MENSAJE_AVISOS.bloqueados}
-          </p>
+          // Es como está, no algo que acaba de pasar: no se anuncia como alerta cada vez que se abre Ajustes.
+          <p className="mt-2 text-sm leading-relaxed text-clay-text">{MENSAJE_AVISOS.bloqueados}</p>
         ) : (
           <Button className="mt-3" onClick={() => void activar()} disabled={ocupado || estado === 'cargando'}>
             {ocupado ? 'Activando…' : 'Activar los avisos'}

@@ -44,7 +44,7 @@ export function SeccionUbicacion() {
   )
 }
 
-function UbicacionSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function UbicacionSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { ubicacion } = useSettings()
   const [texto, setTexto] = useState('')
   const [lugares, setLugares] = useState<LugarEncontrado[]>()
@@ -120,25 +120,35 @@ function UbicacionSheet({ open, onClose }: { open: boolean; onClose: () => void 
             autoComplete="off"
           />
         </Field>
-        {lugares && (
-          <div className="divide-y divide-line overflow-hidden rounded-xl border border-line" aria-label="Lugares encontrados">
-            {lugares.length === 0 ? (
-              <p className="px-4 py-3 text-sm text-ink-faint">No aparece. Prueba con el pueblo más cerca.</p>
-            ) : (
-              lugares.map((l) => (
-                <button
-                  key={`${l.lat},${l.lon},${l.nombre}`}
-                  type="button"
-                  onClick={() => guardar(l)}
-                  className="block w-full px-4 py-3 text-left text-sm transition active:bg-paper-sunken"
-                >
-                  <span className="block font-medium">{l.nombre}</span>
-                  {l.donde && <span className="block text-xs text-ink-faint">{l.donde}</span>}
-                </button>
-              ))
-            )}
-          </div>
-        )}
+        {/* Quien no ve la lista se entera de cuántos salieron sin que le lean todos. */}
+        <p role="status" className="sr-only">
+          {lugares
+            ? lugares.length
+              ? `${lugares.length === 1 ? 'Salió un lugar' : `Salieron ${lugares.length} lugares`}, debajo de la búsqueda.`
+              : 'No aparece ese lugar.'
+            : ''}
+        </p>
+        {lugares &&
+          (lugares.length === 0 ? (
+            <p className="rounded-xl border border-line px-4 py-3 text-sm text-ink-faint">
+              No aparece. Prueba con el pueblo más cerca.
+            </p>
+          ) : (
+            <ul aria-label="Lugares encontrados" className="divide-y divide-line overflow-hidden rounded-xl border border-line">
+              {lugares.map((l) => (
+                <li key={`${l.lat},${l.lon},${l.nombre}`}>
+                  <button
+                    type="button"
+                    onClick={() => guardar(l)}
+                    className="block w-full px-4 py-3 text-left text-sm transition active:bg-paper-sunken"
+                  >
+                    <span className="block font-medium">{l.nombre}</span>
+                    {l.donde && <span className="block text-xs text-ink-faint">{l.donde}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ))}
         <p className="text-xs leading-relaxed text-ink-faint">
           El pronóstico es de Open-Meteo. Solo se le manda el punto en el mapa, con un kilómetro de margen.
         </p>

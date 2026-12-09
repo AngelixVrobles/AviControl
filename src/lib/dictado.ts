@@ -127,6 +127,8 @@ export interface Dictado {
   alimentoLb?: number
   alimentoFase?: FaseId
   aguaL?: number
+  /** Si el agua se dijo en galones, cuántos: para repetirlo junto a los litros. */
+  aguaGalones?: number
   tempMaxC?: number
   humedadPct?: number
   pesoLb?: number
@@ -180,8 +182,10 @@ export function leerDictado(raw: unknown, ctx: ContextoDictado): Dictado {
   d.alimentoFase = deLista(FASES, o.tipo_alimento)
 
   const agua = cifra(o.agua)
-  if (agua != null && agua > 0)
+  if (agua != null && agua > 0) {
     d.aguaL = enRango(redondear(o.unidad_agua === 'galones' ? agua * LITROS_POR_GALON : agua, 0), 1, 1e6)
+    if (d.aguaL != null && o.unidad_agua === 'galones') d.aguaGalones = redondear(agua, 1)
+  }
 
   const temp = cifra(o.temperatura)
   if (temp != null)
@@ -236,7 +240,9 @@ export function resumenDictado(d: Dictado, unidad: 'qq' | 'lb'): string {
     const fase = d.alimentoFase ? FASES_ALIMENTO.find((f) => f.id === d.alimentoFase)?.nombre.toLowerCase() : undefined
     partes.push(`${pegado(alimentoEn(d.alimentoLb, unidad))} de ${fase ?? 'alimento'}`)
   } else if (d.alimentoFase) partes.push(`alimento de ${FASES_ALIMENTO.find((f) => f.id === d.alimentoFase)?.nombre.toLowerCase()}`)
-  if (d.aguaL != null) partes.push(`${num(d.aguaL)}${NB}L de agua`)
+  // Dicho en galones, se repite: «568 L» solo no se reconoce como los 150 que se dijeron.
+  if (d.aguaL != null)
+    partes.push(`${num(d.aguaL)}${NB}L de agua${d.aguaGalones ? ` (${numCorto(d.aguaGalones, 1)}${NB}galones)` : ''}`)
   if (d.tempMaxC != null) partes.push(`${numCorto(d.tempMaxC, 1)}${NB}°C`)
   if (d.humedadPct != null) partes.push(`${numCorto(d.humedadPct, 1)}${NB}% de humedad`)
   if (d.pesoLb != null) partes.push(`${numCorto(d.pesoLb, 2)}${NB}lb por ave`)

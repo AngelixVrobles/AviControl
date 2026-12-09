@@ -17,7 +17,7 @@ import { valorHoy } from '../lib/venta'
 import { diasSinRespaldo, tocaRecordarRespaldo } from '../lib/respaldo'
 import { useRespaldo } from '../components/useRespaldo'
 import { GastosDelMes } from '../components/GastosRepetidos'
-import { CalorQueViene } from '../components/CalorQueViene'
+import { CalorQueViene, PreguntarUbicacion } from '../components/CalorQueViene'
 import { ListaNovedades } from '../components/Novedades'
 import { AvisoInstalar } from '../components/Instalar'
 import { leerNovedadesVistas, marcarNovedadesVistas, NOVEDADES, tocaNovedades } from '../lib/novedades'
@@ -147,7 +147,7 @@ export function Dashboard() {
             <Alertas activos={activos} />
             <FacturasEnEspera />
             <GastosDelMes />
-            {novedades}
+            <PreguntarUbicacion />
             {ciclosEnCurso}
             <Compartidos lista={compartidos} />
           </div>
@@ -156,6 +156,8 @@ export function Dashboard() {
             <TeDeben />
             {recordar && <RecordarRespaldo ultimo={settings.ultimoRespaldo} />}
             <AvisoInstalar hayDatos />
+            {/* A la derecha, donde sobra espacio: a la izquierda empujaba los ciclos hacia abajo. */}
+            {novedades}
           </aside>
         </div>
       ) : (
@@ -169,6 +171,9 @@ export function Dashboard() {
           <FacturasEnEspera />
 
           <GastosDelMes />
+
+          {/* Debajo de las alertas: arriba empujaba «no alcanza para mañana» bajo la barra. */}
+          <PreguntarUbicacion />
 
           {/* Lo nuevo va después del día: arriba, a 320 px tapaba el registro de hoy. */}
           {novedades}

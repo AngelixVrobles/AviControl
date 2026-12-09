@@ -139,21 +139,25 @@ function Propuesta({
     <Banda className="divide-y divide-line">
       {propuestos.map((p, i) => {
         const nombre = p.descripcion ?? categoriaLabel(p.categoria)
+        // La casilla se marca tocando el nombre; el monto va aparte, para que la
+        // casilla se llame como el gasto y no lleve el número dentro.
         return (
-          <label key={i} className="flex items-center gap-3 px-5 py-3 text-sm">
-            <input
-              type="checkbox"
-              checked={marcados[i]}
-              onChange={(e) => setMarcados((m) => m.map((v, j) => (j === i ? e.target.checked : v)))}
-              className="h-5 w-5 shrink-0 accent-[#175C31]"
-            />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-medium">{nombre}</span>
-              <span className="block truncate text-xs text-ink-faint tnum">
-                {p.descripcion ? `${categoriaLabel(p.categoria)} · ` : ''}
-                {detalle(p)}
+          <div key={i} className="flex items-center gap-3 px-5 py-3 text-sm">
+            <label className="flex min-w-0 flex-1 items-center gap-3">
+              <input
+                type="checkbox"
+                checked={marcados[i]}
+                onChange={(e) => setMarcados((m) => m.map((v, j) => (j === i ? e.target.checked : v)))}
+                className="h-5 w-5 shrink-0 accent-[#175C31]"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{nombre}</span>
+                <span className="block truncate text-xs text-ink-faint tnum">
+                  {p.descripcion ? `${categoriaLabel(p.categoria)} · ` : ''}
+                  {detalle(p)}
+                </span>
               </span>
-            </span>
+            </label>
             <input
               type="number"
               inputMode="decimal"
@@ -163,13 +167,14 @@ function Propuesta({
               aria-label={`Monto de ${nombre}`}
               className="h-11 w-28 shrink-0 rounded-xl border border-borde bg-paper-raised px-3 text-right text-base font-semibold text-ink tnum outline-none transition focus:border-forest-600 focus:ring-2 focus:ring-forest-200 disabled:opacity-40"
             />
-          </label>
+          </div>
         )
       })}
       <div className="flex flex-wrap items-center gap-2 px-5 py-3">
         {/* Lo que se anota se ve en las casillas marcadas; el botón dice cuánto es. */}
+        {/* En la computadora no se estira a lo ancho de la columna. */}
         <Button
-          className="grow whitespace-nowrap"
+          className="grow whitespace-nowrap lg:grow-0"
           disabled={!elegidos.length || sinMonto || ocupado}
           onClick={enviar(anotar)}
         >

@@ -45,7 +45,7 @@ const cicloGrande = (page: Page, ajustes?: Record<string, unknown>) =>
     ajustes,
   )
 
-test('sin ubicación, Inicio pregunta una vez dónde está la granja; se busca el pueblo en Ajustes', async ({ page }) => {
+test('sin ubicación, Inicio pregunta una vez dónde está la granja y ahí mismo se busca el pueblo', async ({ page }) => {
   await page.route('https://geocoding-api.open-meteo.com/**', (r) =>
     r.fulfill({
       json: {
@@ -61,23 +61,34 @@ test('sin ubicación, Inicio pregunta una vez dónde está la granja; se busca e
   await page.goto('/')
   const pregunta = page.getByRole('region', { name: 'Dónde está la granja' })
   await expect(pregunta).toContainText('te aviso un día antes si viene calor peligroso')
-  await pregunta.getByRole('button', { name: 'Decirlo' }).click()
-  await expect(page).toHaveURL(/\/ajustes#ubicacion$/)
+  // Va debajo de las alertas: lo de hoy primero.
+  const orden = await page
+    .getByRole('main')
+    .evaluate((m) => [...m.querySelectorAll('section')].map((s) => s.getAttribute('aria-label') ?? s.textContent?.slice(0, 7)))
+  expect(orden.indexOf('Dónde está la granja')).toBeGreaterThan(orden.findIndex((t) => t?.startsWith('Alertas')))
+  await pregunta.getByRole('button', { name: 'Decir dónde está' }).click()
 
-  await page.getByRole('button', { name: 'Decir dónde está' }).click()
+  // La hoja se abre ahí mismo, sin ir a Ajustes.
   const hoja = page.getByRole('dialog', { name: 'Dónde está la granja' })
+  await expect(page).toHaveURL(/\/$/)
   await hoja.getByLabel('O busca el pueblo o el paraje').fill('Moca')
-  await hoja.getByRole('button', { name: /^Moca Espaillat/ }).click()
+  await expect(hoja.getByRole('status')).toHaveText('Salieron 2 lugares, debajo de la búsqueda.')
+  await hoja.getByRole('list', { name: 'Lugares encontrados' }).getByRole('button', { name: /^Moca Espaillat/ }).click()
   await expect(hoja).toBeHidden()
-  await expect(page.getByRole('main')).toContainText('19.39° N, 70.52° O')
+  await expect(page.getByText('La granja está en Moca')).toBeVisible()
   const guardada = await page.evaluate(() => JSON.parse(localStorage.getItem('avicontrol.settings')!).ubicacion)
   expect(guardada).toEqual({ lat: 19.39, lon: -70.52, nombre: 'Moca' })
 
   // Con la ubicación, Inicio ya no pregunta; y un día sin peligro, no avisa.
-  await page.goto('/')
+  await expect(page.getByRole('region', { name: 'Dónde está la granja' })).toHaveCount(0)
+  await page.reload()
   await expect(page.getByRole('main')).toContainText('Pollada')
   await expect(page.getByRole('region', { name: 'Dónde está la granja' })).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Calor que viene' })).toHaveCount(0)
+
+  // En Ajustes queda dónde, para cambiarlo.
+  await page.goto('/ajustes#ubicacion')
+  await expect(page.getByRole('main')).toContainText('19.39° N, 70.52° O')
 })
 
 test('«Ahora no» deja de preguntar', async ({ page }) => {
