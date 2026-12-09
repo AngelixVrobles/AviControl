@@ -3,12 +3,16 @@
 // forma de enterarse. En Ajustes se puede volver a ver.
 
 export const NOVEDADES = {
-  version: '1.20',
+  version: '1.21',
   cosas: [
-    'El teléfono y la computadora llevan la misma granja: en el teléfono, Ajustes, «Teléfono y computadora», toca «Crear el código de la granja»; en la computadora, «Tengo un código». Lo que anotes en uno sale en el otro, y sin señal se guarda y se manda cuando vuelve. La clave para leer facturas se pone en cada uno.',
-    'En la computadora la app se acomoda a la pantalla: las secciones a la izquierda, Inicio y Reportes en columnas, y las hojas se abren como una ventana en el medio.',
-    'Tablas, para revisar: los días, los gastos y las ventas de un ciclo —o de todos— en renglones, con los totales abajo. Se ordenan por cualquier columna, un clic en un renglón lo corrige y el ciclo se baja en Excel.',
-    'Con el teclado: R anota el día, P un pesaje, G un gasto, V una venta y N un ciclo nuevo; del 1 al 7, cada sección. En una ventana, Enter guarda y Esc la cierra. Con ? las ves todas.',
+    'Los avisos te llegan al teléfono: en la mañana, lo que toca ese día —vacunas, cambio de alimento, retiro, venta—; en la tarde, si falta anotar el día; y lo urgente, como el agua que bajó de golpe, en el momento. Con la granja conectada, en Ajustes, «Lo que te llega solo», toca «Activar los avisos». En el iPhone se activan desde la app de la pantalla de inicio.',
+    'El calor peligroso se avisa el día antes: di una vez en Ajustes dónde está la granja, e Inicio te dice si hoy o mañana viene calor para la edad de los pollos, a qué hora llega lo peor, cuánto hará dentro del galpón y qué preparar desde antes.',
+    'Dictar el día: arriba del registro del día, dilo o escríbelo con tus palabras —«murieron 3 de calor, se dieron 9 sacos, 150 galones de agua, hizo 34 grados»— y cada número va a su casilla. Lo revisas antes de guardar, y si dices «ayer» o «el sábado», va a ese día. Usa la misma clave de las facturas.',
+    'Revisar el ciclo con IA: en la pestaña Hoy de cada ciclo, Claude mira lo anotado contra el estándar y contra tus polladas anteriores y te dice lo que va bien, lo que hay que vigilar y lo que haría ya. Si quieres, te llega sola cada lunes.',
+    'El ciclo en tu calendario —vacunas, cambios de alimento, retiro, venta y cobros, con su alarma a las 7—, y cada lunes la copia completa de la granja en tu correo, lista para restaurar. Las dos cosas, en Ajustes, «Lo que te llega solo».',
+    'Los gastos que se repiten se anotan con un toque: al empezar un ciclo, la pestaña Hoy te propone lo del ciclo anterior —la cama, el gas, el flete—, e Inicio te recuerda los fijos del mes que faltan, como la luz.',
+    'Los mensajes de WhatsApp quedan escritos: en «Te deben», «Cobrar por WhatsApp» con cada venta que te deben y el total; en la ficha del alimento, «Pedir por WhatsApp» con lo que falta comprar hasta la venta.',
+    'La versión nueva se pone sola cuando no estorba: al salir de la app o al abrirla, nunca con una hoja abierta ni mientras escribes.',
   ],
 }
 
