@@ -264,3 +264,10 @@ export const IconCalendario = (p: SVGProps<SVGSVGElement>) => (
     <path d="M8 13.5h2M14 13.5h2M8 16.8h2" />
   </svg>
 )
+
+export const IconCorreo = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+    <path d="m4.5 7 7.5 6 7.5-6" />
+  </svg>
+)

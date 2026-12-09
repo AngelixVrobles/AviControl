@@ -66,9 +66,10 @@ test('con la granja conectada, el ciclo va al calendario y lo del lunes se pide 
   const s = await servidor(page)
   await cicloEnCurso(page, { nombre: 'Pollada 12', dias: 20 })
   await page.goto('/ajustes')
-  // Sin conectar, solo dice qué hace falta.
-  await expect(page.getByText('Con la granja conectada —aquí arriba')).toBeVisible()
+  // Sin conectar, dice qué hace falta y lleva al botón que conecta.
   await expect(page.getByRole('button', { name: 'Ponerlo en el calendario' })).toBeHidden()
+  await page.getByRole('button', { name: 'Conectar la granja' }).click()
+  await expect(page.getByRole('button', { name: 'Crear el código de la granja' })).toBeFocused()
   await conectar(page)
 
   // La agenda sube sola con lo demás, con las vacunas del plan.
@@ -84,24 +85,30 @@ test('con la granja conectada, el ciclo va al calendario y lo del lunes se pide 
   )
   await cal.getByRole('button', { name: 'Cerrar' }).click()
 
-  const correo = page.getByLabel('La copia de cada lunes, al correo')
+  const correo = page.getByLabel('Tu correo, para la copia')
   await correo.fill('granja@example.com')
   await correo.blur()
+  await expect(page.getByText('Cada lunes, la copia a granja@example.com.')).toBeVisible()
   // El servidor todavía no tiene el Gmail.
-  await expect(page.getByText('falta poner en Vercel el Gmail')).toBeVisible()
+  await expect(page.getByText('falta decirle al servidor desde qué Gmail mandarla')).toBeVisible()
   await expect.poll(async () => (await s.agenda())?.correo).toBe('granja@example.com')
 
   await page.getByRole('button', { name: 'Que llegue sola' }).click()
-  await expect(page.getByText('falta poner tu clave de la API de Claude en Vercel')).toBeVisible()
+  await expect(page.getByText('falta poner tu clave de Claude en el servidor')).toBeVisible()
   await expect
     .poll(async () => ((await s.agenda())?.revisiones as { nombre: string; instrucciones: string }[] | undefined)?.[0])
     .toMatchObject({ nombre: 'Pollada 12', instrucciones: expect.stringContaining('<ciclo>') })
 
-  // Un correo mal escrito no se guarda.
+  // Un correo mal escrito no se guarda, y se dice ahí mismo cómo va.
   await correo.fill('granja@')
   await correo.blur()
-  await expect(page.getByText('Ese correo no se ve bien: revísalo.')).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'Ese correo está incompleto' })).toHaveText(
+    'Ese correo está incompleto: escríbelo como nombre@gmail.com.',
+  )
+  await expect(correo).toHaveAttribute('aria-invalid', 'true')
   await expect.poll(async () => (await s.agenda())?.correo).toBe('granja@example.com')
+  await correo.fill('granja@example.co')
+  await expect(page.getByRole('alert').filter({ hasText: 'Ese correo está incompleto' })).toHaveCount(0)
 })
 
 test('los avisos se activan en este teléfono, llega el primero y se pueden quitar', async ({ page, context }) => {

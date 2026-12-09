@@ -16,6 +16,14 @@ describe('qué hay de nuevo', () => {
     expect(versionCorta('1.11.3')).toBe('1.11')
   })
 
+  it('cada una empieza por lo que es, corto, antes de los dos puntos', () => {
+    for (const c of NOVEDADES.cosas) {
+      const i = c.indexOf(': ')
+      expect(i, c).toBeGreaterThan(0)
+      expect(i, c).toBeLessThan(60)
+    }
+  })
+
   it('la lista es de esta versión', () => {
     expect(versionCorta(__APP_VERSION__)).toBe(NOVEDADES.version)
   })

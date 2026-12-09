@@ -106,7 +106,7 @@ export function SeccionGranja() {
           </>
         ) : (
           <>
-            <Button block onClick={() => void crear()} disabled={creando}>
+            <Button id="crear-codigo" block onClick={() => void crear()} disabled={creando}>
               <IconComputadora width={19} height={19} aria-hidden />
               Crear el código de la granja
             </Button>

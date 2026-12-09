@@ -12,7 +12,7 @@ import {
   type Dictado,
 } from '../lib/dictado'
 import { num } from '../lib/format'
-import { IconCheck, IconMicrofono } from './icons'
+import { IconCheck, IconMicrofono, IconTeclado } from './icons'
 import { Button, Textarea } from './ui'
 
 const EJEMPLO = 'Murieron 3 de calor, se dieron 9 sacos, 600 litros de agua, 34 grados'
@@ -36,6 +36,18 @@ export function DictarElDia({
   const [error, setError] = useState<string>()
   const [puesto, setPuesto] = useState<string>()
   const pedido = useRef<AbortController | null>(null)
+  // Lo que se cierra se lleva el foco: se pasa al aviso de lo puesto o al botón,
+  // para que el teclado y el lector sigan desde ahí y no desde arriba de la hoja.
+  const caja = useRef<HTMLDivElement>(null)
+  const aviso = useRef<HTMLDivElement>(null)
+  const boton = useRef<HTMLButtonElement>(null)
+  const enfocar = useRef<'aviso' | 'boton' | null>(null)
+  useEffect(() => {
+    const a = enfocar.current
+    enfocar.current = null
+    if (a === 'aviso') aviso.current?.focus()
+    else if (a === 'boton') boton.current?.focus()
+  })
   // Lo entendido llega segundos después: se pone con la hoja como esté entonces.
   const alDictarAhora = useRef(alDictar)
   useEffect(() => {
@@ -68,6 +80,9 @@ export function DictarElDia({
       }
       const dia = aplicado.fecha ? diasParaDictar(contexto).find((x) => x.fecha === aplicado.fecha) : undefined
       const resumen = resumenDictado(aplicado, contexto.unidad)
+      // Si mientras entendía se fue a otra casilla, el foco se queda donde está.
+      const foco = document.activeElement
+      if (!foco || foco === document.body || caja.current?.contains(foco)) enfocar.current = 'aviso'
       setPuesto(
         dia && !resumen
           ? `Pasó al día ${num(dia.dia)}.`
@@ -84,13 +99,14 @@ export function DictarElDia({
 
   function cancelar() {
     pedido.current?.abort()
+    enfocar.current = 'boton'
     setAbierto(false)
     setError(undefined)
   }
 
   if (abierto)
     return (
-      <div className="rounded-xl border border-line bg-paper-sunken/60 p-3">
+      <div ref={caja} className="rounded-xl border border-line bg-paper-sunken/60 p-3">
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-ink-soft">Cómo fue el día</span>
           <Textarea
@@ -132,7 +148,12 @@ export function DictarElDia({
 
   if (puesto)
     return (
-      <div role="status" className="flex items-start gap-3 rounded-xl bg-forest-50 px-4 py-3 text-sm text-forest-700">
+      <div
+        ref={aviso}
+        tabIndex={-1}
+        role="status"
+        className="flex items-start gap-3 rounded-xl bg-forest-50 px-4 py-3 text-sm text-forest-700 outline-none"
+      >
         <IconCheck width={18} height={18} aria-hidden className="mt-0.5 shrink-0" />
         <p className="min-w-0 flex-1 leading-relaxed">
           <span className="font-semibold">Listo. </span>
@@ -144,7 +165,7 @@ export function DictarElDia({
             setPuesto(undefined)
             setAbierto(true)
           }}
-          className="-my-2 -mr-2 shrink-0 px-2 py-2 font-semibold"
+          className="-my-3 -mr-2 shrink-0 px-2 py-3 font-semibold"
         >
           Otra vez
         </button>
@@ -153,12 +174,14 @@ export function DictarElDia({
 
   return (
     <button
+      ref={boton}
       type="button"
       onClick={() => setAbierto(true)}
       className="flex w-full items-center gap-3 rounded-xl border border-line bg-paper-raised px-4 py-3 text-left transition active:bg-paper-sunken"
     >
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest-50 text-forest-700">
-        <IconMicrofono width={18} height={18} aria-hidden />
+        {/* En la computadora se escribe: el micrófono haría pensar que hay que hablarle. */}
+        {pc ? <IconTeclado width={18} height={18} aria-hidden /> : <IconMicrofono width={18} height={18} aria-hidden />}
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-semibold">{pc ? 'Escribir el día con tus palabras' : 'Dictar el día'}</span>

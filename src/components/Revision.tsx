@@ -11,10 +11,12 @@ import { Button, Sheet } from './ui'
 
 type Ciclo = Omit<CicloParaRevisar, 'hoy' | 'cerrados'>
 
-const TIPO: Record<PuntoRevision['tipo'], { etiqueta: string; Icono: typeof IconCheck; clase: string }> = {
-  bien: { etiqueta: 'Va bien', Icono: IconCheck, clase: 'bg-forest-50 text-forest-700' },
-  ojo: { etiqueta: 'Ojo', Icono: IconAlerta, clase: 'bg-amber-tint text-amber-text' },
-  hacer: { etiqueta: 'Para hacer', Icono: IconChevron, clase: 'bg-forest-600 text-paper-raised' },
+// Cada punto con su ícono y su nombre a la vista, como en el correo del lunes:
+// el color solo no dice qué es.
+const TIPO: Record<PuntoRevision['tipo'], { etiqueta: string; Icono: typeof IconCheck; clase: string; texto: string }> = {
+  bien: { etiqueta: 'Va bien', Icono: IconCheck, clase: 'bg-forest-50 text-forest-700', texto: 'text-forest-700' },
+  ojo: { etiqueta: 'Ojo', Icono: IconAlerta, clase: 'bg-amber-tint text-amber-text', texto: 'text-amber-text' },
+  hacer: { etiqueta: 'Para hacer', Icono: IconChevron, clase: 'bg-forest-600 text-paper-raised', texto: 'text-ink' },
 }
 
 /** «Del día 23, hace 2 h»; de un ciclo cerrado, solo cuándo. */
@@ -83,13 +85,19 @@ export function RevisionDelCiclo({ ciclo }: { ciclo: Ciclo }) {
               <span className="mt-0.5 block font-display text-lg font-semibold leading-snug">
                 {sinPartir(revision.titular)}
               </span>
-              <span className="mt-1.5 block text-sm font-semibold text-forest-600">Ver la revisión →</span>
+              <span className="mt-1.5 block text-sm font-semibold text-forest-600">
+                Ver la revisión <span aria-hidden>→</span>
+              </span>
             </>
           ) : (
             <>
               <span className="block font-display text-lg font-semibold leading-tight">Revisar el ciclo con IA</span>
               <span className="mt-0.5 block text-sm leading-relaxed text-ink-soft">
                 Claude mira los números y te dice qué cambió y qué haría.
+              </span>
+              {/* Como «Ver la revisión»: que se vea que la tarjeta se toca. */}
+              <span className="mt-1.5 block text-sm font-semibold text-forest-600">
+                Revisar ahora <span aria-hidden>→</span>
               </span>
             </>
           )}
@@ -166,13 +174,14 @@ function Revisando({ segundos, dias, onCancelar }: { segundos: number; dias: num
       <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-forest-50 text-forest-700">
         <IconChispas width={30} height={30} aria-hidden className="motion-safe:animate-pulse" />
       </div>
-      <div role="status" aria-label={`Revisando, ${segundos} segundos`}>
+      {/* Los segundos no van en una región que se anuncia: el lector los diría cada segundo. */}
+      <div>
         <div className="font-display text-2xl font-semibold tnum">{segundos} s</div>
         <div className="mt-0.5 text-xs text-ink-faint">Con {nombreModelo(modelo)}</div>
       </div>
-      <p className="text-sm leading-relaxed text-ink-soft">
+      <p role="status" className="text-sm leading-relaxed text-ink-soft">
         {segundos < 60
-          ? `Mira los ${num(dias)} días del ciclo: las muertes, el alimento, el agua, el calor, el peso y el dinero.`
+          ? `Revisando los ${num(dias)} días del ciclo: las muertes, el alimento, el agua, el calor, el peso y el dinero.`
           : 'Está tardando más de lo normal: con poca señal puede tardar hasta dos minutos.'}
       </p>
       <p className="text-xs leading-relaxed text-ink-faint">
@@ -214,7 +223,7 @@ function VerRevision({
                   <t.Icono width={16} height={16} aria-hidden />
                 </span>
                 <p className="min-w-0 flex-1 leading-relaxed">
-                  <span className="sr-only">{t.etiqueta}: </span>
+                  <span className={clsx('font-semibold', t.texto)}>{t.etiqueta}: </span>
                   {sinPartir(p.texto)}
                 </p>
               </li>

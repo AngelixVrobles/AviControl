@@ -82,6 +82,7 @@ describe('dictar el día', () => {
       alimentoLb: 900,
       alimentoFase: 'engorde',
       aguaL: 568,
+      aguaGalones: 150,
       tempMaxC: 35,
       humedadPct: 70,
       pesoLb: 4.41,
@@ -145,6 +146,7 @@ describe('dictar el día', () => {
       'ningún muerto, 250_lb de engorde y sin pesar',
     )
     expect(resumen({ mortalidad: 1, pesoLb: 4.25, nota: 'x' }, 'qq')).toBe('1 muerto, 4.25_lb por ave y una nota')
+    expect(resumen({ aguaL: 568, aguaGalones: 150 }, 'qq')).toBe('568_L de agua (150_galones)')
   })
 
   it('la nota nueva va después de la que había', () => {
