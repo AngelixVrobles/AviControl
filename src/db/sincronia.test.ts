@@ -12,7 +12,8 @@ import {
   type FilaEnviada,
 } from '../../api/sync'
 import { db, type Gasto, type Lote } from './schema'
-import { crearGranja, desconectar, encolarTodo, leerEstado, sincronizar, unirse } from './sincronia'
+import { crearGranja, desconectar, encolarTodo, leerEstado, sincronizar, unirse, usarAgenda } from './sincronia'
+import { guardarRevision, revisionGuardada } from '../lib/revisiones'
 import { leerConexion } from '../lib/conexion'
 import { getSettings, saveSettings } from '../lib/settings'
 
@@ -216,6 +217,8 @@ describe('la PC se une a la granja', () => {
   it('si la granja del código está vacía, lo que hay aquí sube a ella', async () => {
     const codigo = await crearGranja()
     await sincronizar()
+    // La agenda de una granja sin ciclos no son datos.
+    await laOtraManda(codigo, [{ tabla: 'agenda', id: 'granja', datos: { v: 1, eventos: [] } }])
     await desconectar()
     const l = await db.lotes.add(lote({ nombre: 'Lo que había en el teléfono' }))
     expect(await unirse(codigo)).toBe('subio')
@@ -257,5 +260,68 @@ describe('desconectar', () => {
     await db.cambios.clear()
     await encolarTodo()
     expect((await db.cambios.toArray()).map((c) => c.tabla).sort()).toEqual(['ajustes', 'lotes'])
+  })
+})
+
+describe('lo que va al servidor para los avisos', () => {
+  const revision = {
+    titular: 'El peso va bien; ojo con el agua',
+    puntos: [{ tipo: 'ojo' as const, texto: 'El agua bajó el sábado.' }],
+    creado: 1000,
+    dia: 14,
+  }
+
+  it('la agenda va al quedar al día, y solo cuando cambió', async () => {
+    let n = 0
+    usarAgenda(async () => ({ v: 1, hoy: '2026-12-07', n }))
+    try {
+      const codigo = await crearGranja()
+      await sincronizar()
+      expect((await enElServidor(codigo)).get('agenda:granja')).toEqual({ v: 1, hoy: '2026-12-07', n: 0 })
+      llamadas = 0
+      await sincronizar()
+      expect(llamadas).toBe(1)
+      n = 1
+      await sincronizar()
+      expect(llamadas).toBe(3)
+      expect((await enElServidor(codigo)).get('agenda:granja')).toMatchObject({ n: 1 })
+      // Si falla al armarla, lo demás se sincroniza igual.
+      usarAgenda(async () => {
+        throw new Error('sin cuentas')
+      })
+      const g = await db.gastos.add(gasto(1))
+      vi.spyOn(console, 'error').mockImplementationOnce(() => {})
+      await sincronizar()
+      expect(leerEstado().error).toBeUndefined()
+      expect((await enElServidor(codigo)).get(`gastos:${g}`)).toMatchObject({ monto: 2500 })
+    } finally {
+      usarAgenda(undefined)
+    }
+  })
+
+  it('la revisión del lunes baja al ciclo, y la que se pidió aquí sube', async () => {
+    const codigo = await crearGranja()
+    await sincronizar()
+    await laOtraManda(codigo, [{ tabla: 'revisiones', id: '7', datos: { ...revision, semanal: true } }])
+    await sincronizar()
+    expect(revisionGuardada(7)).toMatchObject({ titular: revision.titular, dia: 14, semanal: true })
+    // Una que no es revisión no se guarda.
+    await laOtraManda(codigo, [{ tabla: 'revisiones', id: '8', datos: { titular: '' } }])
+    await sincronizar()
+    expect(revisionGuardada(8)).toBeUndefined()
+
+    guardarRevision(9, { ...revision, creado: 2000 })
+    await encolarTodo()
+    await sincronizar()
+    expect((await enElServidor(codigo)).get('revisiones:9')).toMatchObject({ titular: revision.titular, creado: 2000 })
+  })
+
+  it('una revisión más vieja que la de aquí no la reemplaza', async () => {
+    const codigo = await crearGranja()
+    await sincronizar()
+    guardarRevision(7, { ...revision, titular: 'La nueva', creado: 5000 })
+    await laOtraManda(codigo, [{ tabla: 'revisiones', id: '7', datos: { ...revision, titular: 'La vieja' } }])
+    await sincronizar()
+    expect(revisionGuardada(7)?.titular).toBe('La nueva')
   })
 })

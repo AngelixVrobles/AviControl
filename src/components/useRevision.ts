@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from 'react'
 import { ErrorLectura } from '../lib/claude'
 import {
+  REVISION_GUARDADA,
   guardarRevision,
   mensajeErrorRevision,
   revisarCiclo,
   revisionGuardada,
   type CicloParaRevisar,
   type Revision,
+  type RevisionGuardada,
 } from '../lib/revision'
 
 // La revisión de cada ciclo: la guardada y la que se está pidiendo. Vive fuera
@@ -46,6 +48,14 @@ function poner(loteId: number, cambio: Partial<EstadoRevision>) {
   estados.set(loteId, { ...estadoDe(loteId), ...cambio })
   for (const o of oyentes) o()
 }
+
+// La del lunes, o la que se pidió en la otra computadora, llega con la
+// sincronización: se ve sin salir del ciclo.
+if (typeof window !== 'undefined')
+  window.addEventListener(REVISION_GUARDADA, (e) => {
+    const { loteId, deFuera } = (e as CustomEvent<RevisionGuardada>).detail
+    if (deFuera && estados.has(loteId)) poner(loteId, { revision: revisionGuardada(loteId) })
+  })
 
 /** Pide la revisión del ciclo. Si ya se está pidiendo una, no pide otra. */
 export async function pedirRevision(loteId: number, armar: () => Promise<CicloParaRevisar>) {
