@@ -74,7 +74,7 @@ export function Cobros() {
                     setAQuien(c.comprador)
                     setHoja('whatsapp')
                   }}
-                  className="-mx-2 -my-3 shrink-0 px-2 py-3 text-sm font-semibold text-forest-600"
+                  className="-mx-2 -my-3 shrink-0 px-2 py-3 text-sm font-semibold text-forest-600 hover:underline"
                 >
                   Cobrar por WhatsApp
                 </button>

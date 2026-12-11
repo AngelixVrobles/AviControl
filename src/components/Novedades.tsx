@@ -24,7 +24,7 @@ export function ListaNovedades({ corta = false }: { corta?: boolean }) {
         <button
           type="button"
           onClick={() => setTodas(true)}
-          className="-mx-2 mt-1 px-2 py-3 text-sm font-medium text-forest-600"
+          className="-mx-2 mt-1 px-2 py-3 text-sm font-medium text-forest-600 hover:underline"
         >
           Ver {faltan === 1 ? 'la otra' : `las otras ${num(faltan)}`} <span aria-hidden>→</span>
         </button>

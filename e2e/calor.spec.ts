@@ -60,7 +60,7 @@ test('sin ubicación, Inicio pregunta una vez dónde está la granja y ahí mism
   await cicloGrande(page)
   await page.goto('/')
   const pregunta = page.getByRole('region', { name: 'Dónde está la granja' })
-  await expect(pregunta).toContainText('te aviso un día antes si viene calor peligroso')
+  await expect(pregunta).toContainText('te avisa un día antes si viene calor peligroso')
   // Va debajo de las alertas: lo de hoy primero.
   const orden = await page
     .getByRole('main')

@@ -70,6 +70,13 @@ const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const BOTON =
   'flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-semibold transition active:scale-[0.97]'
 
+/** El nombre de una variable de Vercel, tal cual: el traductor del navegador no lo toca. */
+const Variable = ({ children }: { children: string }) => (
+  <code translate="no" className="font-mono text-[0.92em]">
+    {children}
+  </code>
+)
+
 /** Sube a «Teléfono y computadora», que está justo arriba, con el foco en el botón que conecta. */
 function irAConectar() {
   document.getElementById('sincronia')?.scrollIntoView({ block: 'start' })
@@ -134,8 +141,10 @@ export function SeccionAvisos() {
                 <Input
                   key={s.correoCopia ?? ''}
                   type="email"
+                  name="correo"
                   inputMode="email"
                   autoComplete="email"
+                  spellCheck={false}
                   placeholder="tucorreo@gmail.com"
                   defaultValue={s.correoCopia ?? ''}
                   aria-invalid={!!errorCorreo}
@@ -155,8 +164,8 @@ export function SeccionAvisos() {
               </Field>
               {s.correoCopia && servidor && !servidor.correo && (
                 <p className="mt-2 text-sm leading-relaxed text-amber-text">
-                  Todavía no sale: falta decirle al servidor desde qué Gmail mandarla. En Vercel: GMAIL_USER y
-                  GMAIL_APP_PASSWORD.
+                  Todavía no sale: falta decirle al servidor desde qué Gmail mandarla. En Vercel:{' '}
+                  <Variable>GMAIL_USER</Variable> y <Variable>GMAIL_APP_PASSWORD</Variable>.
                 </p>
               )}
             </div>
@@ -180,7 +189,8 @@ export function SeccionAvisos() {
               />
               {s.revisionSemanal && servidor && !servidor.ia && (
                 <p className="mt-2 text-sm leading-relaxed text-amber-text">
-                  Todavía no llega: falta poner tu clave de Claude en el servidor. En Vercel: ANTHROPIC_API_KEY.
+                  Todavía no llega: falta poner tu clave de Claude en el servidor. En Vercel:{' '}
+                  <Variable>ANTHROPIC_API_KEY</Variable>.
                 </p>
               )}
             </div>
@@ -248,9 +258,9 @@ function FilaAvisos() {
               type="button"
               disabled={ocupado}
               onClick={() => void quitar()}
-              className="-my-1 py-3 text-sm font-medium text-ink-soft"
+              className="-my-1 py-3 text-sm font-medium text-ink-soft hover:text-ink"
             >
-              Quitarlos
+              Quitar los avisos
             </button>
           </div>
         ) : estado === 'bloqueados' ? (
@@ -318,7 +328,7 @@ function HojaCalendario({ open, onClose }: { open: boolean; onClose: () => void 
           <div className="mt-4 space-y-2">
             {apple ? (
               <>
-                <a href={enlaceWebcal(enlace)} className={clsx(BOTON, 'bg-forest-600 text-paper-raised shadow-card')}>
+                <a href={enlaceWebcal(enlace)} className={clsx(BOTON, 'bg-forest-600 text-paper-raised shadow-card hover:bg-forest-700')}>
                   Suscribirme en el Calendario
                 </a>
                 <Button variant="soft" block onClick={() => void copiar()}>
@@ -332,7 +342,7 @@ function HojaCalendario({ open, onClose }: { open: boolean; onClose: () => void 
                 </Button>
                 {/* En Android ninguna app abre estos enlaces; en Windows, Outlook sí. */}
                 {!/Android/i.test(navigator.userAgent) && (
-                  <a href={enlaceWebcal(enlace)} className={clsx(BOTON, 'bg-forest-50 text-forest-700')}>
+                  <a href={enlaceWebcal(enlace)} className={clsx(BOTON, 'bg-forest-50 text-forest-700 hover:bg-forest-100')}>
                     Abrir en la app de calendario
                   </a>
                 )}

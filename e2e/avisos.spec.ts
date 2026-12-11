@@ -154,7 +154,7 @@ test('los avisos se activan en este teléfono, llega el primero y se pueden quit
   await page.getByRole('button', { name: 'Sincronizar', exact: true }).click()
   await expect.poll(() => s.quien.at(-1)).toBe(ID)
 
-  await page.getByRole('button', { name: 'Quitarlos' }).click()
+  await page.getByRole('button', { name: 'Quitar los avisos' }).click()
   await expect(page.getByText('Ya no llegan avisos a este teléfono.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Activar los avisos' })).toBeVisible()
   expect(s.quitadas).toEqual([{ id: ID }])

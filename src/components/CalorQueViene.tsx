@@ -61,12 +61,12 @@ export function CalorQueViene() {
       className="mt-7 rounded-xl2 border border-clay/30 border-l-4 border-l-clay bg-clay-tint p-4 text-clay-text"
     >
       {/* El mismo triángulo de las alertas: se reconoce como algo que hay que atender. */}
-      <h2 className="flex items-start gap-2 font-display text-base font-semibold">
+      <h2 className="flex items-start gap-2 text-balance font-display text-base font-semibold">
         <IconAlerta width={18} height={18} aria-hidden className="mt-0.5 shrink-0" />
         <span>{cuando} viene calor peligroso</span>
       </h2>
       <p className="mt-1 text-sm leading-relaxed">
-        Afuera llega a {num(c.afueraC)} °C a {horaEnPalabras(c.hora)}; en el galpón, unos {num(c.galponC)} °C.
+        Afuera llega a {num(c.afueraC)}&nbsp;°C a {horaEnPalabras(c.hora)}; en el galpón, unos {num(c.galponC)}&nbsp;°C.
       </p>
       {c.ciclos.map((x) => (
         <p key={x.lote.id} className="mt-2 text-sm leading-relaxed">
@@ -76,8 +76,8 @@ export function CalorQueViene() {
       ))}
       <p className="mt-2 text-xs leading-relaxed">
         {dif.dias
-          ? `Tu galpón anda ${num(dif.grados, 1)} °C por encima de afuera, según ${num(dif.dias)} días anotados.`
-          : `Por ahora la app cuenta el galpón ${DIFERENCIA_SUPUESTA} °C más caliente que afuera; si anotas la máxima del galpón, aprende cuánto sube el tuyo.`}{' '}
+          ? `Tu galpón anda ${num(dif.grados, 1)}\u00a0°C por encima de afuera, según ${num(dif.dias)} días anotados.`
+          : `Por ahora la app cuenta el galpón ${DIFERENCIA_SUPUESTA}\u00a0°C más caliente que afuera; si anotas la máxima del galpón, aprende cuánto sube el tuyo.`}{' '}
         Pronóstico de Open-Meteo{ubicacion.nombre ? ` para ${ubicacion.nombre}` : ''}.
       </p>
     </section>
@@ -107,9 +107,10 @@ export function PreguntarUbicacion() {
   return (
     <>
       <section aria-label="Dónde está la granja" className="mt-7 rounded-xl2 border border-line bg-paper-raised p-4">
-        <h2 className="font-display text-base font-semibold">¿Dónde está la granja?</h2>
+        <h2 className="text-balance font-display text-base font-semibold">¿Dónde está la granja?</h2>
         <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-          Dímelo una vez y te aviso un día antes si viene calor peligroso para tus pollos, con lo que hay que preparar.
+          Dilo una vez y la app te avisa un día antes si viene calor peligroso para tus pollos, con lo que hay que
+          preparar.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button variant="soft" onClick={() => setAbierta(true)}>

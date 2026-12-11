@@ -142,8 +142,9 @@ function Propuesta({
         // La casilla se marca tocando el nombre; el monto va aparte, para que la
         // casilla se llame como el gasto y no lleve el número dentro.
         return (
-          <div key={i} className="flex items-center gap-3 px-5 py-3 text-sm">
-            <label className="flex min-w-0 flex-1 items-center gap-3">
+          // El renglón entero, menos el monto, marca la casilla: sin bordes muertos arriba y abajo.
+          <div key={i} className="flex items-center gap-3 px-5 text-sm">
+            <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 self-stretch py-3">
               <input
                 type="checkbox"
                 checked={marcados[i]}
@@ -160,7 +161,9 @@ function Propuesta({
             </label>
             <input
               type="number"
+              name="monto"
               inputMode="decimal"
+              autoComplete="off"
               value={montos[i]}
               disabled={!marcados[i]}
               onChange={(e) => setMontos((m) => m.map((v, j) => (j === i ? e.target.value : v)))}
