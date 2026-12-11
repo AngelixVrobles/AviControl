@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSettings } from '../lib/hooks'
 import { saveSettings } from '../lib/settings'
 import { buscarLugar, coordenadas, redondearCoord, type LugarEncontrado } from '../lib/clima'
+import { enComputadora } from '../lib/aparato'
 import { Banda, Button, DangerButton, Field, Input, Seccion, Sheet } from './ui'
 import { toast } from './confirm'
 
@@ -28,7 +29,8 @@ export function SeccionUbicacion() {
             <button
               type="button"
               onClick={() => setAbierta(true)}
-              className="-my-2 shrink-0 px-2 py-3 text-sm font-semibold text-forest-600"
+              aria-label="Cambiar dónde está la granja"
+              className="-my-2 shrink-0 px-2 py-3 text-sm font-semibold text-forest-600 hover:text-forest-700 hover:underline"
             >
               Cambiar
             </button>
@@ -51,12 +53,17 @@ export function UbicacionSheet({ open, onClose }: { open: boolean; onClose: () =
   const [error, setError] = useState<string>()
   const [aqui, setAqui] = useState(false)
 
-  useEffect(() => {
-    if (!open) return
-    setTexto('')
-    setLugares(undefined)
-    setError(undefined)
-  }, [open])
+  // Cada vez que se abre, la búsqueda empieza en blanco. Se borra al dibujar y
+  // no en un efecto: así no se ve ni un instante la búsqueda de la vez pasada.
+  const [abiertaAntes, setAbiertaAntes] = useState(open)
+  if (open !== abiertaAntes) {
+    setAbiertaAntes(open)
+    if (open) {
+      setTexto('')
+      setLugares(undefined)
+      setError(undefined)
+    }
+  }
 
   // Se busca cuando se deja de escribir, no con cada letra.
   useEffect(() => {
@@ -109,11 +116,15 @@ export function UbicacionSheet({ open, onClose }: { open: boolean; onClose: () =
           <Button variant="soft" block onClick={dondeEstoy} disabled={aqui}>
             {aqui ? 'Buscando dónde estás…' : 'Usar dónde estoy ahora'}
           </Button>
-          <p className="mt-1.5 text-xs text-ink-faint">Si estás en la granja. El teléfono te pide permiso una vez.</p>
+          <p className="mt-1.5 text-xs text-ink-faint">
+            Si estás en la granja. {enComputadora() ? 'La computadora' : 'El teléfono'} te pide permiso una vez.
+          </p>
         </div>
         <Field label="O busca el pueblo o el paraje" error={error}>
           <Input
             type="search"
+            name="lugar"
+            spellCheck={false}
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             placeholder="Moca, Licey, Villa González…"
@@ -140,7 +151,7 @@ export function UbicacionSheet({ open, onClose }: { open: boolean; onClose: () =
                   <button
                     type="button"
                     onClick={() => guardar(l)}
-                    className="block w-full px-4 py-3 text-left text-sm transition active:bg-paper-sunken"
+                    className="block w-full px-4 py-3 text-left text-sm transition hover:bg-paper-sunken/60 active:bg-paper-sunken"
                   >
                     <span className="block font-medium">{l.nombre}</span>
                     {l.donde && <span className="block text-xs text-ink-faint">{l.donde}</span>}

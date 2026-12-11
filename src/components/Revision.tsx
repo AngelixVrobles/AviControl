@@ -23,8 +23,11 @@ const TIPO: Record<PuntoRevision['tipo'], { etiqueta: string; Icono: typeof Icon
 const cuando = (r: Revision, activo: boolean) =>
   activo ? `Del día ${num(r.dia)}, ${haceRato(r.creado)}` : `Hecha ${haceRato(r.creado)}`
 
+/** El espacio entre un número y su unidad: «34 °C», «290 lb». */
+const ANTES_DE_UNIDAD = /(\d) (?=(°C|°F|%|lb|qq|kg|L)(?![\p{L}\d]))/gu
+
 /** «34 °C», «290 lb»: el número no se queda solo al final del renglón. */
-const sinPartir = (t: string) => t.replace(/(\d) (?=(°C|°F|%|lb|qq|kg|L)(?![\p{L}\d]))/gu, '$1\u00a0')
+const sinPartir = (t: string) => t.replace(ANTES_DE_UNIDAD, '$1\u00a0')
 
 // En la pestaña Hoy del ciclo: Claude mira los números y dice en palabras qué
 // cambió y qué haría. Se pide con la clave de la API, la misma de las facturas;
@@ -63,17 +66,20 @@ export function RevisionDelCiclo({ ciclo }: { ciclo: Ciclo }) {
           if (!revision && !pidiendo) revisar()
           setAbierta(true)
         }}
-        className="flex w-full items-start gap-3 rounded-xl2 border border-line bg-paper-raised p-4 text-left transition active:scale-[0.99]"
+        className="flex w-full items-start gap-3 rounded-xl2 border border-line bg-paper-raised p-4 text-left transition hover:border-borde active:scale-[0.99]"
       >
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-forest-50 text-forest-700">
-          <IconChispas width={20} height={20} aria-hidden className={pidiendo ? 'motion-safe:animate-pulse' : undefined} />
+          {/* Lo que late es la caja, no el dibujo: así lo mueve la tarjeta gráfica. */}
+          <span className={pidiendo ? 'motion-safe:animate-pulse' : undefined}>
+            <IconChispas width={20} height={20} aria-hidden />
+          </span>
         </span>
         <span className="min-w-0 flex-1">
           {pidiendo ? (
             <>
               <span className="block text-xs text-ink-faint">Revisión con IA</span>
               <span className="block font-display text-lg font-semibold leading-tight">
-                Revisando el ciclo… <span className="tnum">{segundos} s</span>
+                Revisando el ciclo… <span className="tnum">{segundos}&nbsp;s</span>
               </span>
             </>
           ) : revision ? (
@@ -82,7 +88,7 @@ export function RevisionDelCiclo({ ciclo }: { ciclo: Ciclo }) {
                 {revision.semanal ? 'Revisión de la semana' : 'Revisión con IA'}
                 {activo ? ` · del día ${num(revision.dia)}` : ''}
               </span>
-              <span className="mt-0.5 block font-display text-lg font-semibold leading-snug">
+              <span className="mt-0.5 block text-pretty font-display text-lg font-semibold leading-snug">
                 {sinPartir(revision.titular)}
               </span>
               <span className="mt-1.5 block text-sm font-semibold text-forest-600">
@@ -172,11 +178,13 @@ function Revisando({ segundos, dias, onCancelar }: { segundos: number; dias: num
   return (
     <div className="space-y-5 text-center">
       <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-forest-50 text-forest-700">
-        <IconChispas width={30} height={30} aria-hidden className="motion-safe:animate-pulse" />
+        <span className="motion-safe:animate-pulse">
+          <IconChispas width={30} height={30} aria-hidden />
+        </span>
       </div>
       {/* Los segundos no van en una región que se anuncia: el lector los diría cada segundo. */}
       <div>
-        <div className="font-display text-2xl font-semibold tnum">{segundos} s</div>
+        <div className="font-display text-2xl font-semibold tnum">{segundos}&nbsp;s</div>
         <div className="mt-0.5 text-xs text-ink-faint">Con {nombreModelo(modelo)}</div>
       </div>
       <p role="status" className="text-sm leading-relaxed text-ink-soft">
@@ -212,7 +220,7 @@ function VerRevision({
   return (
     <div>
       <p className="text-xs text-ink-faint">{cuando(r, activo)}</p>
-      <p className="mt-1 font-display text-xl font-semibold leading-snug">{sinPartir(r.titular)}</p>
+      <p className="mt-1 text-pretty font-display text-xl font-semibold leading-snug">{sinPartir(r.titular)}</p>
       {r.puntos.length > 0 && (
         <ul className="mt-4 space-y-3.5">
           {r.puntos.map((p, i) => {

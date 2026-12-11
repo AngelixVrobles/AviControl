@@ -82,5 +82,8 @@ export default {
       },
     },
   },
+  // El cambio al pasar el ratón, solo donde hay ratón: en el teléfono se quedaba
+  // pegado después de tocar hasta tocar otra cosa.
+  future: { hoverOnlyWhenSupported: true },
   plugins: [],
 }

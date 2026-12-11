@@ -61,7 +61,13 @@ export function DictarElDia({
 
   async function llenar() {
     const t = texto.trim()
-    if (!t || leyendo) return
+    if (leyendo) return
+    // El botón no se apaga con la casilla vacía: un botón gris no dice qué falta.
+    if (!t) {
+      setError(pc ? 'Escribe primero cómo fue el día.' : 'Escribe o dicta primero cómo fue el día.')
+      caja.current?.querySelector('textarea')?.focus()
+      return
+    }
     const ctrl = new AbortController()
     pedido.current = ctrl
     setLeyendo(true)
@@ -112,7 +118,10 @@ export function DictarElDia({
           <Textarea
             rows={3}
             value={texto}
-            onChange={(e) => setTexto(e.target.value)}
+            onChange={(e) => {
+              setTexto(e.target.value)
+              if (error) setError(undefined)
+            }}
             onKeyDown={(e) => {
               // Control + Enter llena: guardar el día sin ver lo que se puso, no.
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -122,6 +131,7 @@ export function DictarElDia({
             }}
             placeholder={`${EJEMPLO}…`}
             maxLength={600}
+            // Se abrió con el toque en «Dictar el día»: lo único que falta es escribir.
             autoFocus
             disabled={leyendo}
           />
@@ -136,7 +146,7 @@ export function DictarElDia({
           </p>
         )}
         <div className="mt-3 flex gap-2">
-          <Button variant="soft" className="flex-1" onClick={llenar} disabled={!texto.trim() || leyendo}>
+          <Button variant="soft" className="flex-1" onClick={llenar} disabled={leyendo}>
             {leyendo ? 'Entendiendo…' : 'Llenar el registro'}
           </Button>
           <Button variant="ghost" onClick={cancelar}>
@@ -152,23 +162,26 @@ export function DictarElDia({
         ref={aviso}
         tabIndex={-1}
         role="status"
-        className="flex items-start gap-3 rounded-xl bg-forest-50 px-4 py-3 text-sm text-forest-700 outline-none"
+        className="flex items-start gap-3 rounded-xl bg-forest-50 px-4 py-3 text-sm text-forest-700"
       >
         <IconCheck width={18} height={18} aria-hidden className="mt-0.5 shrink-0" />
-        <p className="min-w-0 flex-1 leading-relaxed">
-          <span className="font-semibold">Listo. </span>
-          {puesto} Revísalo y guarda.
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            setPuesto(undefined)
-            setAbierto(true)
-          }}
-          className="-my-3 -mr-2 shrink-0 px-2 py-3 font-semibold"
-        >
-          Otra vez
-        </button>
+        {/* El botón va debajo: al lado le quitaba el ancho a lo puesto, que en el teléfono quedaba en cinco renglones. */}
+        <div className="min-w-0 flex-1">
+          <p className="leading-relaxed">
+            <span className="font-semibold">Listo. </span>
+            {puesto} Revísalo y guarda.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setPuesto(undefined)
+              setAbierto(true)
+            }}
+            className="-mx-2 -mb-3 -mt-1.5 px-2 py-3 font-semibold hover:underline"
+          >
+            {pc ? 'Escribir otra vez' : 'Dictar otra vez'}
+          </button>
+        </div>
       </div>
     )
 
@@ -177,7 +190,7 @@ export function DictarElDia({
       ref={boton}
       type="button"
       onClick={() => setAbierto(true)}
-      className="flex w-full items-center gap-3 rounded-xl border border-line bg-paper-raised px-4 py-3 text-left transition active:bg-paper-sunken"
+      className="flex w-full items-center gap-3 rounded-xl border border-line bg-paper-raised px-4 py-3 text-left transition hover:bg-paper-sunken/60 active:bg-paper-sunken"
     >
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest-50 text-forest-700">
         {/* En la computadora se escribe: el micrófono haría pensar que hay que hablarle. */}

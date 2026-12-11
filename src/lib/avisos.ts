@@ -26,7 +26,8 @@ export const MENSAJE_AVISOS: Record<ErrorAvisos, string> = {
   sin_permiso: 'Para que lleguen, hay que tocar «Permitir» cuando lo pregunte.',
   no_conectada: 'Primero conecta la granja, aquí arriba: los avisos salen del servidor de la granja.',
   no_se_pudo: 'Este navegador no dejó activar los avisos. Prueba con Chrome, Edge o Safari al día.',
-  sin_servidor: 'El servidor de la granja no está listo en Vercel.',
+  sin_servidor:
+    'El servidor de la granja no está listo en Vercel: revisa que la base de datos esté conectada y que la última versión esté publicada.',
   sin_internet: 'Sin internet. Prueba cuando tengas señal.',
   servidor: 'No se pudo. Intenta otra vez en un rato.',
 }

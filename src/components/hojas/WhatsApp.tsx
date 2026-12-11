@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { clsx } from 'clsx'
 import { Button, Field, Input, Sheet, Textarea } from '../ui'
 import { toast } from '../confirm'
@@ -31,11 +31,18 @@ export function WhatsAppSheet({
   const [texto, setTexto] = useState(mensaje)
   const [tel, setTel] = useState(guardado)
 
-  useEffect(() => {
-    if (!open) return
-    setTexto(mensaje)
-    setTel(guardado)
-  }, [open, mensaje, guardado])
+  // Al abrirla, y si cambian con ella abierta, el mensaje y el número se ponen
+  // a los de ahora. Se hace al dibujar y no en un efecto: así no se ve ni un
+  // instante lo de la vez pasada.
+  const deAhora = open ? `${mensaje}\u0000${guardado}` : undefined
+  const [puesto, setPuesto] = useState(deAhora)
+  if (deAhora !== puesto) {
+    setPuesto(deAhora)
+    if (deAhora !== undefined) {
+      setTexto(mensaje)
+      setTel(guardado)
+    }
+  }
 
   const numero = numeroWhatsApp(tel)
   const error = tel.trim() && !numero ? 'Falta el código de área: 809, 829 u 849.' : undefined
@@ -89,6 +96,7 @@ export function WhatsAppSheet({
         >
           <Input
             type="tel"
+            name="whatsapp"
             inputMode="tel"
             autoComplete="off"
             value={tel}
