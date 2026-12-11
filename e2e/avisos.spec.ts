@@ -111,11 +111,14 @@ test('con la granja conectada, el ciclo va al calendario y lo del lunes se pide 
   await expect(page.getByRole('alert').filter({ hasText: 'Ese correo está incompleto' })).toHaveCount(0)
 })
 
-test('los avisos se activan en este teléfono, llega el primero y se pueden quitar', async ({ page, context }) => {
-  await context.grantPermissions(['notifications'])
+test('los avisos se activan en este teléfono, llega el primero y se pueden quitar', async ({ page }) => {
   // El servidor de desarrollo no tiene service worker ni servicio de avisos:
-  // el del navegador se cambia por uno que guarda la suscripción.
+  // el del navegador se cambia por uno que guarda la suscripción. El permiso
+  // también: el Chromium sin ventana del CI dice siempre que están bloqueados,
+  // aunque se le den.
   await page.addInitScript(() => {
+    Object.defineProperty(Notification, 'permission', { get: () => 'granted' })
+    Notification.requestPermission = async () => 'granted'
     let sub: unknown = null
     const reg = {
       pushManager: {
