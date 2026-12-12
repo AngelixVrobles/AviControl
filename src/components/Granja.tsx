@@ -394,7 +394,7 @@ function EscanerQr({ onCodigo, onCancelar }: { onCodigo: (c: string) => void; on
         </p>
       ) : (
         <>
-          <div className="overflow-hidden rounded-xl bg-ink">
+          <div className="overflow-hidden rounded-xl bg-ink dark:bg-black">
             <video ref={video} muted playsInline className="block aspect-[4/3] w-full object-cover" />
           </div>
           <p className="text-sm text-ink-soft">Apunta la cámara al QR que muestra el teléfono.</p>

@@ -190,7 +190,7 @@ export function DictarElDia({
       ref={boton}
       type="button"
       onClick={() => setAbierto(true)}
-      className="flex w-full items-center gap-3 rounded-xl border border-line bg-paper-raised px-4 py-3 text-left transition hover:bg-paper-sunken/60 active:bg-paper-sunken"
+      className="flex w-full items-center gap-3 rounded-xl border border-line bg-paper-raised px-4 py-3 text-left transition hover:bg-paper-sunken/60 active:bg-paper-sunken dark:hover:bg-ink/5 dark:active:bg-ink/10"
     >
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest-50 text-forest-700">
         {/* En la computadora se escribe: el micrófono haría pensar que hay que hablarle. */}

@@ -705,7 +705,7 @@ function Revisar({
               type="checkbox"
               checked={otraCompra}
               onChange={(e) => setOtraCompra(e.target.checked)}
-              className="h-5 w-5 shrink-0 accent-[#A03A16]"
+              className="h-5 w-5 shrink-0 accent-clay"
             />
             Es otra compra: anotarla también
           </label>
@@ -718,7 +718,7 @@ function Revisar({
             type="checkbox"
             checked={enPesos}
             onChange={(e) => setEnPesos(e.target.checked)}
-            className="h-5 w-5 shrink-0 accent-[#8A5510]"
+            className="h-5 w-5 shrink-0 accent-amber-text"
           />
           Ya puse los montos en pesos
         </label>
@@ -852,7 +852,7 @@ function Tarjeta({
           checked={p.incluir}
           onChange={(e) => onCambio({ incluir: e.target.checked })}
           aria-label={`Anotar ${p.descripcion || categoriaLabel(p.categoria)}`}
-          className="mt-0.5 h-5 w-5 shrink-0 accent-[#175C31]"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-forest-600"
         />
         <div className={clsx('min-w-0 flex-1', !p.incluir && 'opacity-60')}>
           <div className="flex items-baseline justify-between gap-3">

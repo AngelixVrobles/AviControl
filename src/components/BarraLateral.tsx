@@ -47,7 +47,9 @@ export function BarraLateral({ onAtajos }: { onAtajos: () => void }) {
       >
         <IconLapiz width={20} height={20} aria-hidden />
         <span className="flex-1 text-left">Anotar el día</span>
-        <Tecla className="border-forest-500 bg-forest-700 text-forest-100 shadow-none">R</Tecla>
+        <Tecla className="border-forest-500 bg-forest-700 text-forest-100 shadow-none dark:border-forest-200 dark:bg-forest-50 dark:text-forest-700">
+          R
+        </Tecla>
       </button>
 
       <nav aria-label="Secciones" className="mt-6 space-y-0.5">

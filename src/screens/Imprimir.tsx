@@ -108,7 +108,7 @@ export function Imprimir() {
   ]
 
   return (
-    <div className="impresion mx-auto min-h-dvh max-w-3xl bg-white px-6 pb-12 text-ink safe-t print:max-w-none print:px-0 print:pb-0">
+    <div className="impresion siempre-claro mx-auto min-h-dvh max-w-3xl bg-white px-6 pb-12 text-ink safe-t print:max-w-none print:px-0 print:pb-0">
       <div className="sticky top-0 z-10 -mx-6 mb-6 flex items-center gap-3 border-b border-line bg-white/95 px-6 py-3 backdrop-blur print:hidden">
         <button
           onClick={volver}
