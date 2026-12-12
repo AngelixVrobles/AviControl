@@ -42,9 +42,8 @@
 }
 
 @layer base {
-  :root {
-    color-scheme: light;
-  }
+  /* Los colores de cada tema (claro y oscuro) y su color-scheme los pone
+     tailwind.config.js, como variables en :root. */
 
   html {
     -webkit-text-size-adjust: 100%;
@@ -64,6 +63,7 @@
     inset: 0;
     z-index: 100;
     pointer-events: none;
+    opacity: var(--grano);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.05'/%3E%3C/svg%3E");
   }
 
@@ -116,8 +116,7 @@
     width: 1.25rem;
     height: 1.25rem;
     cursor: pointer;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233A4840' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E")
-      center / contain no-repeat;
+    background: var(--icono-borrar) center / contain no-repeat;
   }
 
   ::selection {

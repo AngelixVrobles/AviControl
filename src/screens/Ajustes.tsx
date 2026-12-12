@@ -32,6 +32,7 @@ import { useClaveApi } from '../lib/claveApi'
 import { SeccionGranja } from '../components/Granja'
 import { SeccionAvisos } from '../components/Avisos'
 import { SeccionUbicacion } from '../components/Ubicacion'
+import { SeccionPantalla } from '../components/Pantalla'
 import { useConexion } from '../components/useSincronia'
 import { elOtro, enComputadora, esteAparato } from '../lib/aparato'
 
@@ -363,6 +364,8 @@ export function Ajustes() {
           />
         </div>
       </Banda>
+
+      <SeccionPantalla />
 
       <Seccion
         className="mb-3 mt-8"
