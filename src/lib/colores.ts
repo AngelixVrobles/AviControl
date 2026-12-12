@@ -1,8 +1,9 @@
 // Los colores de la app como valores, para lo que no puede usar una clase de
-// Tailwind: las gráficas en SVG y la imagen que se manda por WhatsApp, que se
-// dibuja en canvas. Antes la imagen tenía su propia paleta, de otros verdes, y
-// no parecía de la misma app. Son los de tailwind.config.js: una prueba revisa
-// que no se aparten.
+// Tailwind ni sus variables: la imagen que se manda por WhatsApp, que se
+// dibuja en canvas. Va siempre en claro, aunque la pantalla esté en oscuro: la
+// ve otro, en su teléfono. Antes la imagen tenía su propia paleta, de otros
+// verdes, y no parecía de la misma app. Son los claros de tailwind.config.js:
+// una prueba revisa que no se aparten.
 export const COLOR = {
   papel: '#F7F5EF', // paper
   papelAlto: '#FFFEFA', // paper-raised

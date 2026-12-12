@@ -8,11 +8,26 @@
          nuevo, para que al añadir la app no salga el de antes. -->
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-2.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#F7F5EF" />
+    <meta name="theme-color" content="#F7F5EF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101713" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="AviControl" />
     <title>AviControl</title>
+    <script>
+      // El tema fijado en Ajustes, antes de pintar: sin esto, quien eligió
+      // oscuro con el teléfono en claro vería un destello claro al abrir. Hace
+      // lo mismo que aplicarTema() en src/lib/tema.ts.
+      try {
+        var tema = localStorage.getItem('avicontrol.tema')
+        if (tema === 'claro' || tema === 'oscuro') {
+          document.documentElement.dataset.tema = tema
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+            meta.content = tema === 'oscuro' ? '#101713' : '#F7F5EF'
+          })
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

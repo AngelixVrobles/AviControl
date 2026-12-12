@@ -77,7 +77,7 @@ export function Button({ variant = 'primary', block, className, children, motivo
         'inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-semibold transition active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100',
         variant === 'primary' && 'bg-forest-600 text-paper-raised shadow-card hover:bg-forest-700',
         variant === 'soft' && 'bg-forest-50 text-forest-700 hover:bg-forest-100',
-        variant === 'ghost' && 'text-ink-soft hover:bg-paper-sunken',
+        variant === 'ghost' && 'text-ink-soft hover:bg-paper-sunken dark:hover:bg-ink/5',
         block && 'w-full',
         className,
       )}
@@ -192,7 +192,7 @@ export function Segmentado<T extends string>({
           aria-pressed={valor === o.id}
           className={clsx(
             'h-11 flex-1 rounded-full px-3.5 text-sm font-semibold transition',
-            valor === o.id ? 'bg-paper-raised text-ink shadow-card' : 'text-ink-soft',
+            valor === o.id ? 'bg-paper-raised text-ink shadow-card dark:bg-forest-50' : 'text-ink-soft',
           )}
         >
           {o.label}
@@ -297,7 +297,7 @@ export function Sheet({
       inert={saliendo || undefined}
     >
       <div
-        className="animate-aparecer absolute inset-0 bg-ink/30 backdrop-blur-[2px] transition-opacity duration-200"
+        className="animate-aparecer absolute inset-0 bg-ink/30 backdrop-blur-[2px] transition-opacity duration-200 dark:bg-black/60"
         style={saliendo ? { opacity: 0 } : undefined}
         onClick={onClose}
       />
@@ -407,7 +407,7 @@ export function Pestanas<T extends string>({
     <div role="tablist" aria-label={etiqueta} className={clsx('relative flex gap-1 rounded-full bg-paper-sunken p-1', className)}>
       <span
         aria-hidden
-        className="absolute inset-y-1 left-1 rounded-full bg-paper-raised shadow-card transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
+        className="absolute inset-y-1 left-1 rounded-full bg-paper-raised shadow-card transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] dark:bg-forest-50"
         style={{
           width: `calc((100% - 0.5rem - ${n - 1} * 0.25rem) / ${n})`,
           transform: `translateX(calc(${i} * (100% + 0.25rem)))`,

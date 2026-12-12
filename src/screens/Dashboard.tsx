@@ -493,8 +493,8 @@ function BloqueFinanciero({
     minimoPie != null && minimoPie > 0 && precioMercado ? ((precioMercado - minimoPie) / minimoPie) * 100 : undefined
 
   return (
-    <section className={clsx('overflow-hidden rounded-xl2 bg-forest-700 p-5 text-paper-raised', arriba ? 'mt-6' : 'mt-8')}>
-      <div className="text-sm font-medium text-forest-200">
+    <section className={clsx('overflow-hidden rounded-xl2 bg-destacada p-5 text-destacada-texto', arriba ? 'mt-6' : 'mt-8')}>
+      <div className="text-sm font-medium text-destacada-tenue">
         {modo.arreglado ? 'Precio mínimo por libra arreglada' : 'Precio mínimo para no perder'}
         {activos.length > 1 &&
           (conPrecio.length === activos.length
@@ -503,9 +503,9 @@ function BloqueFinanciero({
       </div>
       <div className="mt-2 font-display text-hero font-semibold leading-none tracking-tight tnum">
         {minimo != null ? <AnimatedNumber value={minimo} format={porLb} /> : '—'}
-        <span className="ml-1 align-baseline text-lg font-medium text-forest-200">/ lb</span>
+        <span className="ml-1 align-baseline text-lg font-medium text-destacada-tenue">/ lb</span>
       </div>
-      <p className="mt-2 text-sm leading-relaxed text-forest-100">
+      <p className="mt-2 text-sm leading-relaxed text-destacada-suave">
         {minimo == null
           ? 'Pesa una muestra de aves y te digo a cómo vender.'
           : modo.arreglado
@@ -528,9 +528,9 @@ function BloqueFinanciero({
         />
       </div>
       {estimada != null && activos.length > 0 && (
-        <p className="mt-3 border-t border-white/10 pt-3 text-sm text-forest-100 tnum">
+        <p className="mt-3 border-t border-white/10 pt-3 text-sm text-destacada-suave tnum">
           {estimada >= 0 ? 'Ganancia estimada' : 'Pérdida estimada'} al vender a tu precio:{' '}
-          <span className="font-display text-lg font-semibold text-paper-raised">{money(Math.abs(estimada))}</span>
+          <span className="font-display text-lg font-semibold text-destacada-texto">{money(Math.abs(estimada))}</span>
         </p>
       )}
     </section>
@@ -541,7 +541,7 @@ function HeroStat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <div className="font-display text-xl font-semibold tnum leading-none">{value}</div>
-      <div className="mt-1 text-xs text-forest-200/80">{label}</div>
+      <div className="mt-1 text-xs text-destacada-tenue/80">{label}</div>
     </div>
   )
 }

@@ -149,7 +149,7 @@ function Propuesta({
                 type="checkbox"
                 checked={marcados[i]}
                 onChange={(e) => setMarcados((m) => m.map((v, j) => (j === i ? e.target.checked : v)))}
-                className="h-5 w-5 shrink-0 accent-[#175C31]"
+                className="h-5 w-5 shrink-0 accent-forest-600"
               />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{nombre}</span>

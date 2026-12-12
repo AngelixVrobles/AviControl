@@ -151,7 +151,7 @@ export function UbicacionSheet({ open, onClose }: { open: boolean; onClose: () =
                   <button
                     type="button"
                     onClick={() => guardar(l)}
-                    className="block w-full px-4 py-3 text-left text-sm transition hover:bg-paper-sunken/60 active:bg-paper-sunken"
+                    className="block w-full px-4 py-3 text-left text-sm transition hover:bg-paper-sunken/60 active:bg-paper-sunken dark:hover:bg-ink/5 dark:active:bg-ink/10"
                   >
                     <span className="block font-medium">{l.nombre}</span>
                     {l.donde && <span className="block text-xs text-ink-faint">{l.donde}</span>}
