@@ -45,6 +45,7 @@ Sin cuentas y sin internet: los datos se guardan en el dispositivo (IndexedDB) y
 - **Reportes y respaldo:** comparación entre camadas, incubadoras y galpones, imagen para WhatsApp, Excel y PDF del ciclo, y respaldo `.json` que se revisa antes de restaurar.
 - **Teléfono y computadora:** la misma granja en los dos con un código —sin cuentas ni contraseñas—. Lo que se anota en uno sale en el otro, y sin señal espera y se manda al volver.
 - **En la computadora:** las secciones a la izquierda, Inicio y Reportes en columnas, las hojas como ventanas y **tablas** de los días, los gastos y las ventas con sus totales, que se ordenan por columna y se corrigen con un clic. Se anota con el teclado: R el día, G un gasto, V una venta, y Enter guarda.
+- **Modo oscuro:** para la noche en el galpón. La app se pone oscura cuando el teléfono o la computadora lo está, o se deja fija en claro u oscuro en Ajustes. Lo que se imprime y la imagen para WhatsApp salen siempre en claro.
 
 El detalle de cada función está en **[la lista completa](docs/funcionalidades.md)**.
 
@@ -61,6 +62,7 @@ El detalle de cada función está en **[la lista completa](docs/funcionalidades.
 - **Dictado y revisión con esquema:** lo dicho vuelve como JSON con un esquema fijo y las unidades aparte; las cuentas —sacos a libras, galones a litros, Fahrenheit a grados— las hace la app, y lo que no puede ser no entra. La revisión se arma en renglones cortos con los números del ciclo y de las polladas cerradas, y vuelve como un titular y sus puntos.
 - **El calor de dentro del galpón:** el pronóstico de Open-Meteo se lleva a dentro del galpón con lo que este sube por encima de afuera, aprendido de las máximas anotadas, y se juzga contra los umbrales de la edad.
 - **Una app, dos pantallas:** el diseño cambia por el ancho —desde 1024 px, barra lateral, columnas y ventanas— y el trato por el puntero: con ratón, el cursor espera en la primera casilla, Enter guarda y las teclas llevan a cada sección; con el dedo, nada salta solo.
+- **Dos temas con los mismos nombres:** cada color es una variable CSS con su pareja oscura, así que las clases de siempre cambian solas y casi ninguna pantalla sabe que existe el modo oscuro. Un script en `index.html` pone el tema elegido antes de pintar, el oscuro es solo de pantalla —lo impreso sale en claro sin hacer nada— y una prueba revisa que todo texto llegue a AA en los dos temas. El sistema de diseño está en [DESIGN.md](DESIGN.md).
 - **Archivos hechos en el teléfono:** el `.xlsx` se escribe sin librerías y el reporte se dibuja en Canvas 2D y se comparte con la Web Share API.
 - **Calidad:** pruebas con Vitest y pruebas de pantalla con Playwright en el tamaño de un iPhone y de una computadora. La sincronización y las tareas de cada día se prueban contra el servidor de verdad con Postgres en memoria (PGlite), y CI corre todo en cada PR.
 
