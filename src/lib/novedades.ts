@@ -3,18 +3,11 @@
 // forma de enterarse. En Ajustes se puede volver a ver.
 
 export const NOVEDADES = {
-  version: '1.21',
+  version: '1.22',
   // Cada una empieza por lo que es, hasta los dos puntos: la lista lo pone en
   // negrita, para que se lea de un vistazo antes de entrar en el detalle.
   cosas: [
-    'Avisos en el teléfono: en la mañana, lo que toca ese día —vacunas, cambio de alimento, retiro, venta—; en la tarde, si falta anotar el día; y lo urgente en el momento, como el agua que bajó de golpe. Se activan en Ajustes, «Lo que te llega solo», con la granja conectada; en el iPhone, desde la app de la pantalla de inicio.',
-    'El calor peligroso, un día antes: di una vez dónde está la granja e Inicio te avisa si hoy o mañana viene calor para la edad de tus pollos, a qué hora pega más, cuánto hará en el galpón y qué preparar.',
-    'Dictar el día: arriba del registro, di o escribe cómo fue el día —«murieron 3 de calor, se dieron 9 sacos, 150 galones de agua, hizo 34 grados»— y cada número va a su casilla para que lo revises antes de guardar. Si dices «ayer» o «el sábado», va a ese día. Usa la clave de las facturas.',
-    'Revisar el ciclo con IA: en la pestaña Hoy de cada ciclo, Claude compara lo anotado con el estándar y con tus polladas anteriores, y te dice qué va bien, qué vigilar y qué haría ya. Si quieres, te llega sola cada lunes.',
-    'El ciclo en tu calendario y la copia en tu correo: las vacunas, los cambios de alimento, el retiro, la venta y los cobros salen como citas con alarma a las 7, y cada lunes te llega la copia de la granja, lista para restaurar. Los dos, en Ajustes, «Lo que te llega solo».',
-    'Los gastos que se repiten, sin escribirlos otra vez: al empezar un ciclo, la pestaña Hoy te propone los del ciclo anterior —la cama, el gas, el flete—, e Inicio te recuerda los fijos del mes que faltan, como la luz.',
-    'Los mensajes de WhatsApp, ya escritos: en «Te deben», «Cobrar por WhatsApp» lleva cada venta que te deben y el total; en la ficha del alimento, «Pedir por WhatsApp» lleva lo que falta comprar hasta la venta.',
-    'La versión nueva se pone sola: al salir de la app o al abrirla, nunca con una hoja abierta ni mientras escribes.',
+    'Modo oscuro: de noche, en el galpón, la pantalla ya no encandila. La app se pone oscura cuando el teléfono o la computadora lo está, que suele ser al caer la tarde. Si la quieres siempre clara u oscura, escógelo en Ajustes, «Pantalla». Lo que imprimes y la imagen para WhatsApp salen claros, como siempre.',
   ],
 }
 
